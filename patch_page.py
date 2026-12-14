@@ -11,8 +11,8 @@ SRC = ROOT / "mini-apps/secret-succession/index.html"
 OUT = pathlib.Path(__file__).resolve().parent / "index.html"
 
 BASE_URL = "https://batons.kr/"
-TITLE = "바톤스 · 알짜 음식점 통인수"
-DESC = "권리금은 사장님이 직접 정하고, 바톤스는 상권 바닥권리·매출 증빙·시설 감가를 정리해 제값 협상을 돕는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개"
+TITLE = "바톤스 · 외식업 인수창업 플랫폼"
+DESC = "넘기는 사장님은 제값, 시작하는 사장님은 실패 확률을 낮추는 외식업 인수창업 플랫폼 · 검증된 매출·레시피·단골 위에서 시작 · 선입금 0원 · 방문 전 상호 비공개"
 
 html = SRC.read_text(encoding="utf-8")
 
@@ -21,7 +21,7 @@ anchor = '<meta name="viewport" content="width=device-width, initial-scale=1.0, 
 assert anchor in html, "viewport meta not found"
 
 head_extra = anchor + """
-<title>바톤스 · 알짜 음식점 통인수</title>
+<title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{base}">
 <meta name="theme-color" content="#0E3B2C">
@@ -39,7 +39,7 @@ head_extra = anchor + """
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="바톤스 · 알짜 음식점 통인수 랜딩페이지 소개 이미지">
+<meta property="og:image:alt" content="바톤스 · 외식업 인수창업 플랫폼 소개 이미지">
 <meta property="og:locale" content="ko_KR">
 <!-- Twitter / X 카드 -->
 <meta name="twitter:card" content="summary_large_image">
@@ -56,7 +56,7 @@ head_extra = anchor + """
 
 # 원본의 <title>은 head_extra의 것으로 대체
 html = html.replace(anchor, head_extra, 1)
-html = html.replace("<title>바톤스 · 알짜 음식점 통인수</title>\n<style>",
+html = html.replace("<title>바톤스 · 외식업 인수창업 플랫폼</title>\n<style>",
                     "<style>", 1)
 
 # 2) 웹 전용 스타일: 테스트 드로어 숨김 + 시범 운영 안내 -------------------

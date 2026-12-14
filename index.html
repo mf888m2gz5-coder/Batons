@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>바톤스 · 알짜 음식점 통인수</title>
-<meta name="description" content="권리금은 사장님이 직접 정하고, 바톤스는 상권 바닥권리·매출 증빙·시설 감가를 정리해 제값 협상을 돕는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
+<title>바톤스 · 외식업 인수창업 플랫폼</title>
+<meta name="description" content="넘기는 사장님은 제값, 시작하는 사장님은 실패 확률을 낮추는 외식업 인수창업 플랫폼 · 검증된 매출·레시피·단골 위에서 시작 · 선입금 0원 · 방문 전 상호 비공개">
 <link rel="canonical" href="https://batons.kr/">
 <meta name="theme-color" content="#0E3B2C">
 <meta name="robots" content="index, follow">
@@ -14,19 +14,19 @@
 <!-- Open Graph (카카오톡·인스타그램·페이스북 공유 카드) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="바톤스 Batons">
-<meta property="og:title" content="바톤스 · 알짜 음식점 통인수">
-<meta property="og:description" content="권리금은 사장님이 직접 정하고, 바톤스는 상권 바닥권리·매출 증빙·시설 감가를 정리해 제값 협상을 돕는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
+<meta property="og:title" content="바톤스 · 외식업 인수창업 플랫폼">
+<meta property="og:description" content="넘기는 사장님은 제값, 시작하는 사장님은 실패 확률을 낮추는 외식업 인수창업 플랫폼 · 검증된 매출·레시피·단골 위에서 시작 · 선입금 0원 · 방문 전 상호 비공개">
 <meta property="og:url" content="https://batons.kr/">
 <meta property="og:image" content="https://batons.kr/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="바톤스 · 알짜 음식점 통인수 랜딩페이지 소개 이미지">
+<meta property="og:image:alt" content="바톤스 · 외식업 인수창업 플랫폼 소개 이미지">
 <meta property="og:locale" content="ko_KR">
 <!-- Twitter / X 카드 -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="바톤스 · 알짜 음식점 통인수">
-<meta name="twitter:description" content="권리금은 사장님이 직접 정하고, 바톤스는 상권 바닥권리·매출 증빙·시설 감가를 정리해 제값 협상을 돕는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
+<meta name="twitter:title" content="바톤스 · 외식업 인수창업 플랫폼">
+<meta name="twitter:description" content="넘기는 사장님은 제값, 시작하는 사장님은 실패 확률을 낮추는 외식업 인수창업 플랫폼 · 검증된 매출·레시피·단골 위에서 시작 · 선입금 0원 · 방문 전 상호 비공개">
 <meta name="twitter:image" content="https://batons.kr/og.png">
 <!-- 웹폰트: 앱 안에서 쓰던 Pretendard / Hahmlet -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -127,12 +127,12 @@
 
   .brand-name em {
     font-style: normal;
-    font-family: 'Barlow Condensed', 'Pretendard', sans-serif;
+    font-family: 'Pretendard', sans-serif;
     font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
     color: var(--ink-faint);
+    white-space: nowrap;
   }
 
   .brand-seal {
@@ -176,10 +176,24 @@
     font-family: inherit;
     font-size: 13.5px;
     font-weight: 700;
-    padding: 11px 8px;
+    padding: 9px 6px 10px;
     border-radius: 11px;
     cursor: pointer;
+    line-height: 1.3;
     transition: all 0.18s ease;
+  }
+
+  .role-btn .rb-sub {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-faint);
+  }
+
+  .role-btn.active .rb-sub {
+    color: var(--accent);
   }
 
   .role-btn.active {
@@ -1080,6 +1094,77 @@
     line-height: 1.5;
   }
 
+  /* 윈윈 구조: 넘기는 사장님 ↔ 시작하는 사장님 */
+  .winwin {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 15px 15px 13px;
+  }
+
+  .winwin-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13.2px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 11px;
+  }
+
+  .winwin-head b {
+    color: var(--accent);
+  }
+
+  .winwin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .ww-side {
+    background: var(--surface-2);
+    border-radius: 13px;
+    padding: 11px 11px 10px;
+    min-width: 0;
+  }
+
+  .ww-role {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--gold-ink);
+    background: var(--gold-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+  }
+
+  .ww-side strong {
+    display: block;
+    font-size: 12.8px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    margin-bottom: 3px;
+  }
+
+  .ww-side p {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .winwin-foot {
+    margin: 10px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-faint);
+  }
+
   .hidden {
     display: none !important;
   }
@@ -1114,19 +1199,19 @@
   <div class="topbar">
     <div class="brand">
       <div class="brand-seal">B</div>
-      <span class="brand-name">바톤스<em>Batons</em></span>
+      <span class="brand-name">바톤스<em>외식업 인수창업 플랫폼</em></span>
     </div>
     <div class="top-badge" id="anonPill">🔒 가게·대표자 신분 비공개</div>
   </div>
 
   <div class="role-switch" role="tablist">
-    <button type="button" class="role-btn active" id="roleSellerBtn">가게를 넘기고 싶어요</button>
-    <button type="button" class="role-btn" id="roleBuyerBtn">알짜 가게를 찾고 있어요</button>
+    <button type="button" class="role-btn active" id="roleSellerBtn">가게를 잇고 싶어요<span class="rb-sub">넘기는 사장님</span></button>
+    <button type="button" class="role-btn" id="roleBuyerBtn">가게를 이어받고 싶어요<span class="rb-sub">시작하는 사장님</span></button>
   </div>
 
   <section class="hero">
     <div class="hero-glow"></div>
-    <div class="hero-kicker" id="heroKicker">🍽️ 알짜 음식점 통인수 전용</div>
+    <div class="hero-kicker" id="heroKicker">🍽️ 외식업 인수창업 · 넘기는 사장님</div>
     <h1 id="heroTitle"></h1>
     <p id="heroDesc"></p>
 
@@ -1157,6 +1242,23 @@
     </div>
   </section>
 
+  <section class="winwin" aria-label="인수창업 윈윈 구조">
+    <div class="winwin-head">🤝 인수창업은 <b>윈윈</b>입니다</div>
+    <div class="winwin-grid">
+      <div class="ww-side">
+        <span class="ww-role">넘기는 사장님</span>
+        <strong>제값 받는 마무리</strong>
+        <p>집기 헐값 처분이 아니라, 키운 가게·레시피·단골까지 값으로 인정받습니다</p>
+      </div>
+      <div class="ww-side">
+        <span class="ww-role">시작하는 사장님</span>
+        <strong>실패 줄이는 출발</strong>
+        <p>0부터 시작이 아니라, 검증된 매출·단골 위에서 첫날부터 시작합니다</p>
+      </div>
+    </div>
+    <p class="winwin-foot">바톤스는 한쪽 편을 들지 않습니다. 같은 자료를 놓고 두 사장님이 납득하는 협상을 만듭니다.</p>
+  </section>
+
   <div class="section-head">
     <h2 id="pillarsLabel"></h2>
     <span id="pillarsTag"></span>
@@ -1164,7 +1266,7 @@
   <section class="pillars" id="pillarsContainer"></section>
 
   <div class="section-head">
-    <h2>진행은 이렇게 간단해요</h2>
+    <h2>인수창업 진행은 이렇게</h2>
     <span>100% 온라인 검증 후 연결</span>
   </div>
   <section class="steps-strip" id="stepsContainer"></section>
@@ -1376,7 +1478,7 @@
                 <span class="field-label"><span class="f-ico">🔑</span>희망 권리금</span>
                 <span class="req-pill">택 1 · 필수</span>
               </div>
-              <p class="field-note">매수자에게 보여질 사장님의 호가예요. 정하신 금액 그대로 올리고, 바톤스가 임의로 깎거나 올리지 않습니다.</p>
+              <p class="field-note">시작하는 사장님에게 보여질 호가예요. 정하신 금액 그대로 올리고, 바톤스가 임의로 깎거나 올리지 않습니다.</p>
               <div class="premium-input-row ${neg ? 'is-off' : ''}">
                 <input class="input-box premium-input" id="sellerPremium" type="number" inputmode="numeric" min="1" step="100"
                   placeholder="예: 5000" value="${esc(state.seller.askingPremium)}">
@@ -1391,7 +1493,7 @@
 
             <div class="field-block ${missPkg ? 'missing' : ''}">
               <div class="field-head">
-                <span class="field-label"><span class="f-ico">🤝</span>통인수로 함께 넘길 항목</span>
+                <span class="field-label"><span class="f-ico">🤝</span>인수창업으로 함께 넘길 항목</span>
                 <span class="req-pill">복수 선택</span>
               </div>
               <p class="field-note">많이 포함될수록 빈 가게 감가가 아닌 인계 가치까지 함께 협상할 수 있어요.</p>
@@ -1407,7 +1509,7 @@
         const noPkg = state.seller.packageItems.length === 0;
         if (noPremium && noPkg) return '희망 권리금을 숫자로 적거나 "아직 미정 · 시세 협의"를 골라주시고, 함께 넘길 항목도 1개 이상 골라주세요.';
         if (noPremium) return '희망 권리금을 만 원 단위 숫자로 적거나, "아직 미정 · 시세 협의"를 골라주세요.';
-        return '통인수로 함께 넘길 항목을 1개 이상 골라주세요.';
+        return '인수창업으로 함께 넘길 항목을 1개 이상 골라주세요.';
       }
     }
   ];
@@ -1657,27 +1759,27 @@
     buyerBtn.classList.toggle('active', state.role === 'buyer');
 
     if (state.role === 'seller') {
-      anonPill.textContent = '🔒 가게·대표자 신분 비공개';
-      heroKicker.textContent = '🍽️ 알짜 음식점 통인수 · 가치 방어';
-      heroTitle.innerHTML = '키운 가치 그대로, <em>제 값</em> 받고<br>내 가게 온전히 넘기세요';
-      heroDesc.textContent = '빈 가게 집기 감가로 헐값에 넘기지 마세요. 상권 바닥권리부터 순수익·레시피·단골 인계 가치까지 함께 짚어, 사장님이 부르신 희망 권리금으로 제값 협상을 도와드립니다. 가게·대표자 신분은 철저히 비공개로 보호합니다.';
+      anonPill.textContent = '🔒 신분 비공개';
+      heroKicker.textContent = '🍽️ 외식업 인수창업 · 넘기는 사장님';
+      heroTitle.innerHTML = '내가 키운 가게와 노하우,<br>다음 사장님께 <em>제값</em>으로 잇습니다';
+      heroDesc.textContent = '집기 헐값 처분으로 끝내지 마세요. 상권 바닥권리부터 순수익·레시피·단골까지 값으로 인정받아, 사장님이 부르신 희망 권리금으로 협상합니다. 넘기는 사장님도 시작하는 사장님도 함께 이기는 인수창업입니다. 가게·대표자 신분은 철저히 비공개로 보호합니다.';
       hookBox.innerHTML = `
         <div class="hook-title">
           <span>같은 가게, 협상 근거가 다릅니다</span>
           <span>가격은 사장님이</span>
         </div>
         <div class="bar-row">
-          <div class="bar-meta"><span>일반 부동산 (집기 잔존가치만 따지는 감가 협상)</span><strong>바닥권리·영업권 값 빠짐</strong></div>
+          <div class="bar-meta"><span>단순 점포 매매 (집기 잔존가치만 따지는 감가 협상)</span><strong>바닥권리·영업권 값 빠짐</strong></div>
           <div class="bar-track"><div class="bar-fill-bad" style="width:38%;"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-meta"><span>바톤스 (바닥권리 + 매출 증빙 + 인계 가치까지)</span><strong>사장님 호가에서 협상</strong></div>
+          <div class="bar-meta"><span>바톤스 인수창업 (바닥권리 + 매출 증빙 + 인계 가치까지)</span><strong>사장님 호가에서 협상</strong></div>
           <div class="bar-track"><div class="bar-fill-good" style="width:92%;"></div></div>
         </div>
       `;
       ctaText.textContent = '1분 익명으로 희망 권리금 접수';
-      heroNote.textContent = '선입금 0원 · 초기 탐색 중 상호 비공개 · 방문 전 매수자 검증';
-      pillarsLabel.textContent = '사장님이 믿고 맡기시는 3가지 이유';
+      heroNote.textContent = '선입금 0원 · 초기 탐색 중 상호 비공개 · 방문 전 인수자 검증';
+      pillarsLabel.textContent = '넘기는 사장님이 믿고 맡기는 3가지';
       pillarsTag.textContent = '선입금 0원 · 정식 계약';
       pillarsContainer.innerHTML = `
         <div class="pillar">
@@ -1703,19 +1805,19 @@
         </div>
       `;
       stepsContainer.innerHTML = `
-        <div class="step-item"><span class="step-num">1</span><div><strong>1분 익명 등록</strong><span>상호 비공개로 업종·순수익·인계 조건과 희망 권리금(또는 시세 협의)을 적으면, 조건에 맞는 대기 매수자와 매칭을 시작해요.</span></div></div>
+        <div class="step-item"><span class="step-num">1</span><div><strong>1분 익명 등록</strong><span>다음 사장님께 넘길 조건을 익명으로 적습니다. 업종·순수익·인계 조건과 희망 권리금(또는 시세 협의)이면 충분해요. 조건이 맞는 대기 인수자와 매칭을 시작합니다.</span></div></div>
         <div class="step-item"><span class="step-num">2</span><div><strong>검증된 인수자만 연결</strong><span>비밀유지서약(NDA)과 자금 확인을 거친 진성 매수자에게만 사장님 동의 후 상호·현장을 공개하고, 바닥권리·매출·시설 감가를 담은 정밀 감정 리포트로 협상을 진행해요.</span></div></div>
         <div class="step-item"><span class="step-num">3</span><div><strong>권리금 가계약 &amp; 사전 매장 체험</strong><span>임대차 전에 권리금 가계약(전자계약)으로 잔금일까지 인계 기간을 확보해요. 그 기간 매수자가 매장에서 직접 일하며 운영·발주를 익힙니다.</span></div></div>
         <div class="step-item"><span class="step-num">4</span><div><strong>임대차 계약일에 권리금 전액 정산</strong><span>건물주 동의를 확인한 뒤 핵심 레시피를 마지막에 전수하고, 제휴 공인중개사 입회 아래 임대차 계약을 쓰는 날 권리금 잔금 100%를 받아요.</span></div></div>
       `;
     } else {
-      anonPill.textContent = '✨ 검증된 흑자 통인수';
-      heroKicker.textContent = '🚀 실패 확률 낮추는 인수창업';
-      heroTitle.innerHTML = '맨땅에 창업 대신, <em>이미 잘되는</em><br>가게를 통째로 이어받으세요';
-      heroDesc.textContent = '설비값만 비교하지 마세요. 신규 창업의 인테리어·6개월 적자 기간을 건너뛰고, 홈택스·POS로 검증된 순수익과 단골·레시피라는 "시간"을 첫날부터 이어받습니다.';
+      anonPill.textContent = '✨ 검증된 매출만';
+      heroKicker.textContent = '🚀 외식업 인수창업 · 시작하는 사장님';
+      heroTitle.innerHTML = '<em>검증된 매출</em> 위에서 시작하는<br>가장 안전한 인수창업';
+      heroDesc.textContent = '설비값만 비교하지 마세요. 신규 창업의 인테리어·6개월 적자 기간을 건너뛰고, 홈택스·POS로 검증된 순수익과 단골·레시피라는 "시간"을 첫날부터 이어받습니다. 넘기는 사장님은 제값을, 시작하는 사장님은 실패 확률을 낮추는 윈윈 구조예요.';
       hookBox.innerHTML = `
         <div class="hook-title">
-          <span>신규 창업 vs 검증된 알짜 통인수 비교</span>
+          <span>신규 창업 vs 검증된 인수창업 비교</span>
           <span>실패 리스크 ↓</span>
         </div>
         <div class="bar-row">
@@ -1723,11 +1825,11 @@
           <div class="bar-track"><div class="bar-fill-bad" style="width:88%;"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-meta"><span>바톤스 통인수 (첫날부터 매출·단골 승계)</span><strong>예상 회수 8~12개월</strong></div>
+          <div class="bar-meta"><span>바톤스 인수창업 (첫날부터 매출·단골 승계)</span><strong>예상 회수 8~12개월</strong></div>
           <div class="bar-track"><div class="bar-fill-good" style="width:42%;"></div></div>
         </div>
       `;
-      ctaText.textContent = '비공개 알짜 매물 알림 신청하기';
+      ctaText.textContent = '비공개 인수창업 매물 알림 신청';
       heroNote.textContent = '매수자 권리금 수수료 0원 · 법정 복비 외 추가금 0원 · 선입금 없음';
       pillarsLabel.textContent = '사기·허위매물 걱정 없는 3가지 이유';
       pillarsTag.textContent = '수수료 0원 · 추가금 0원';
@@ -1736,7 +1838,7 @@
           <div class="pillar-ico">💸</div>
           <div>
             <h3>설비만 사는 게 아니라 '검증된 시간'을 삽니다</h3>
-            <p>신규 창업은 인테리어·설비비를 쓰고도 매출 0에서 6개월 적자를 버텨야 합니다. 바톤스 통인수는 첫날부터 검증된 매출과 단골이 도는 자리에서 시작해요.</p>
+            <p>신규 창업은 인테리어·설비비를 쓰고도 매출 0에서 6개월 적자를 버텨야 합니다. 바톤스 인수창업은 첫날부터 검증된 매출과 단골이 도는 자리에서 시작해요.</p>
           </div>
         </div>
         <div class="pillar">

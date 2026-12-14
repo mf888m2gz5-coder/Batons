@@ -52,14 +52,13 @@ text(150, 116, "B A T O N S", font(SANS, 15), GOLD)
 d.line([72, 160, W - 72, 160], fill=(255, 255, 255, 46), width=1)
 
 # 헤드라인
-f_h1 = font(SERIF, 62)
-f_h1b = font(SERIF, 66)
-text(72, 196, "집기 헐값 처분 대신,", f_h1, CREAM, stroke=1)
-text(72, 288, "1년 순수익으로", f_h1b, GOLD, stroke=1)
-text(72 + 452, 288, "제값 받기", f_h1b, CREAM, stroke=1)
+f_h1 = font(SERIF, 52)
+f_h1b = font(SERIF, 74)
+text(72, 196, "넘기는 사장님도, 시작하는 사장님도", f_h1, CREAM, stroke=1)
+text(72, 278, "윈윈 인수창업", f_h1b, GOLD, stroke=1)
 
 # 서브
-text(72, 392, "알짜 음식점 통인수 플랫폼 · 바톤스", font(SANS, 30), (205, 226, 214))
+text(72, 404, "외식업 인수창업 플랫폼 · 바톤스", font(SANS, 30), (205, 226, 214))
 
 # 배지들
 badges = ["선입금 0원", "방문 전 상호 비공개", "매수자 수수료 0원"]
@@ -73,7 +72,7 @@ for b in badges:
     x += tw + 44 + 14
 
 # 하단 주소
-text(W - 72, H - 62, "mf888m2gz5-coder.github.io/batons", font(SANS, 19), (150, 180, 166), anchor="ra")
+text(W - 72, H - 62, "batons.kr", font(SANS, 19), (150, 180, 166), anchor="ra")
 
 img.save(HERE / "og.png", optimize=True)
 
