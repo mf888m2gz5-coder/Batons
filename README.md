@@ -3,7 +3,8 @@
 흑자 음식점 통인수(인수창업) 플랫폼 **바톤스(Batons)** 의 웹 랜딩페이지입니다.
 GitHub Pages로 서비스되며, 아래 주소로 접속합니다.
 
-- https://mf888m2gz5-coder.github.io/batons/
+- **https://batons.kr/** — 커스텀 도메인 (저장소의 `CNAME` 파일로 연결)
+- https://mf888m2gz5-coder.github.io/Batons/ — GitHub 기본 주소
 
 ## 무엇이 있나
 
@@ -12,6 +13,7 @@ GitHub Pages로 서비스되며, 아래 주소로 접속합니다.
 | `index.html` | 랜딩페이지 본문 (매도자/매수자 탭 · 4단계 조건 설문 · 1년 순수익 기준 예상 권리금) |
 | `og.png` | 카카오톡·인스타그램·X 공유 카드 이미지 (1200×630) |
 | `favicon.svg`, `apple-touch-icon.png` | 파비콘 |
+| `CNAME` | 커스텀 도메인 `batons.kr` |
 
 ## 원본과 수정 방법
 
