@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>바톤스 · 알짜 음식점 통인수</title>
-<meta name="description" content="집기 헐값 처분 대신 1년 순수익 기준으로 제값 받는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
+<meta name="description" content="권리금은 사장님이 직접 정하고, 바톤스는 상권 바닥권리·매출 증빙·시설 감가를 정리해 제값 협상을 돕는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
 <link rel="canonical" href="https://batons.kr/">
 <meta name="theme-color" content="#0E3B2C">
 <meta name="robots" content="index, follow">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="바톤스 Batons">
 <meta property="og:title" content="바톤스 · 알짜 음식점 통인수">
-<meta property="og:description" content="집기 헐값 처분 대신 1년 순수익 기준으로 제값 받는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
+<meta property="og:description" content="권리금은 사장님이 직접 정하고, 바톤스는 상권 바닥권리·매출 증빙·시설 감가를 정리해 제값 협상을 돕는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
 <meta property="og:url" content="https://batons.kr/">
 <meta property="og:image" content="https://batons.kr/og.png">
 <meta property="og:image:type" content="image/png">
@@ -26,7 +26,7 @@
 <!-- Twitter / X 카드 -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="바톤스 · 알짜 음식점 통인수">
-<meta name="twitter:description" content="집기 헐값 처분 대신 1년 순수익 기준으로 제값 받는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
+<meta name="twitter:description" content="권리금은 사장님이 직접 정하고, 바톤스는 상권 바닥권리·매출 증빙·시설 감가를 정리해 제값 협상을 돕는 음식점 통인수 플랫폼 · 선입금 0원 · 방문 전 상호 비공개">
 <meta name="twitter:image" content="https://batons.kr/og.png">
 <!-- 웹폰트: 앱 안에서 쓰던 Pretendard / Hahmlet -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -694,6 +694,12 @@
     letter-spacing: -0.02em;
   }
 
+  .val-highlight .num.negotiable {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
   .val-highlight .desc {
     font-size: 12.5px;
     color: var(--ink-soft);
@@ -853,6 +859,52 @@
   .area-band-hint strong {
     color: var(--accent);
     font-weight: 800;
+  }
+
+  /* 희망 권리금 직접 입력 (만 원 단위) */
+  .premium-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .premium-input-row.is-off {
+    opacity: 0.55;
+  }
+
+  .premium-input-row .premium-input {
+    flex: 1;
+    min-width: 0;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 11px 13px;
+  }
+
+  .premium-unit {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    padding-right: 2px;
+  }
+
+  .premium-hint {
+    margin-top: 5px;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: var(--ink-faint);
+  }
+
+  .premium-hint strong {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .premium-nego-chip {
+    width: 100%;
+    margin-top: 9px;
   }
 
   .chip-grid {
@@ -1139,22 +1191,23 @@
 (function() {
   const STORAGE_KEY = 'secret_succession_leads_v1';
 
-  // Industry multiple bands based on real market benchmark (median 11.8 mo)
-  const CATEGORY_MULTIPLES = {
-    '한식·백반·국밥': { minM: 8, maxM: 12 },
-    '고기·구이·주점': { minM: 9, maxM: 13 },
-    '일식·중식·양식': { minM: 10, maxM: 15 },
-    '카페·디저트': { minM: 12, maxM: 18 },
-    '분식·배달·포장 전문': { minM: 6, maxM: 9 },
-    '기타 음식점': { minM: 8, maxM: 12 }
-  };
+  // 업종·순수익은 "매칭과 협상 자료"로만 쓰고, 권리금 금액은 바톤스가 계산하지 않는다.
+  // 금액은 사장님이 희망 권리금으로 직접 입력하거나 '시세 협의'로 남긴다.
+  const CATEGORY_OPTIONS = [
+    '한식·백반·국밥',
+    '고기·구이·주점',
+    '일식·중식·양식',
+    '카페·디저트',
+    '분식·배달·포장 전문',
+    '기타 음식점'
+  ];
 
-  const PROFIT_MID = {
-    '월 300만 원 미만': 250,
-    '월 300만 ~ 600만 원': 450,
-    '월 600만 ~ 1,000만 원': 800,
-    '월 1,000만 원 이상': 1200
-  };
+  const PROFIT_OPTIONS = [
+    '월 300만 원 미만',
+    '월 300만 ~ 600만 원',
+    '월 600만 ~ 1,000만 원',
+    '월 1,000만 원 이상'
+  ];
 
   // 매수자 희망 평수 구간 — 고깃집·대형 식당(40평대 이상) 수요까지 커버
   const AREA_OPTIONS = [
@@ -1211,6 +1264,8 @@
       district: '',
       profit: '',
       workType: '',
+      askingPremium: '',
+      premiumNegotiable: false,
       packageItems: ['시설·집기 전체', '핵심 레시피·조리법'],
       area: '',
       deposit: '',
@@ -1241,7 +1296,7 @@
       title: '어떤 업종의 가게를 운영 중이신가요?',
       sub: '상호명이나 상세주소는 적지 마세요. 구 단위까지만 받습니다.',
       render: () => {
-        const cats = Object.keys(CATEGORY_MULTIPLES);
+        const cats = CATEGORY_OPTIONS;
         return `
           <div class="field-group">
             <div class="opt-grid">
@@ -1255,9 +1310,9 @@
     },
     {
       title: '월 평균 순수익과 운영 형태를 알려주세요',
-      sub: '아래 두 구역에서 각각 1개씩 골라주세요. 사장님이 직접 뛰셨는지에 따라 진짜 시스템 순수익을 다르게 잡아드려요.',
+      sub: '아래 두 구역에서 각각 1개씩 골라주세요. 같은 순수익도 사장님이 직접 뛰셨는지에 따라 매수자가 보는 수익 구조가 달라져요.',
       render: () => {
-        const profits = Object.keys(PROFIT_MID);
+        const profits = PROFIT_OPTIONS;
         const workTypes = [
           ['사장님 직접 상주', '주방·홀에 직접 참여하는 매장'],
           ['매니저·점장 운영 (오토·반오토)', '직원·매니저가 주로 돌리는 매장']
@@ -1282,7 +1337,7 @@
                 <span class="field-label"><span class="f-ico">👤</span>사장님 상주 여부<span class="field-hint">운영 형태</span></span>
                 <span class="req-pill">택 1 · 필수</span>
               </div>
-              <p class="field-note">매니저·점장 체제인지, 사장님이 직접 뛰시는지에 따라 권리금 산정이 달라져요</p>
+              <p class="field-note">매니저·점장 체제인지, 사장님이 직접 뛰시는지에 따라 매수자가 보는 순수익이 달라져요</p>
               <div class="opt-grid">
                 ${workTypes.map(([t, s]) => optHtml(t, s, state.seller.workType === t, 'data-seller-work')).join('')}
               </div>
@@ -1301,8 +1356,8 @@
       }
     },
     {
-      title: '통인수로 함께 넘기실 수 있는 항목을 골라주세요',
-      sub: '많이 포함될수록 빈 가게 감가가 아닌 "인수인계 프리미엄"을 더 받을 수 있어요. (복수 선택)',
+      title: '희망 권리금과 함께 넘길 항목을 정해주세요',
+      sub: '권리금은 바톤스가 계산하지 않아요. 사장님이 부르신 금액으로 매물을 올리고, 협상은 바닥권리·매출·시설 감가 자료로 도와드립니다.',
       render: () => {
         const items = [
           ['시설·집기 전체', '주방 설비·홀 인테리어 일괄'],
@@ -1311,9 +1366,49 @@
           ['숙련 직원 고용 승계', '주방/홀 인력 유지 희망 시'],
           ['배달앱·플레이스·단골', '리뷰·단골 기반 운영 노하우']
         ];
-        return `<div class="opt-grid">${items.map(([t, s]) => optHtml(t, s, state.seller.packageItems.includes(t), 'data-seller-pkg')).join('')}</div>`;
+        const missPremium = !!state.stepErr && !sellerPremiumFilled();
+        const missPkg = !!state.stepErr && state.seller.packageItems.length === 0;
+        const neg = state.seller.premiumNegotiable;
+        return `
+          <div class="field-group">
+            <div class="field-block ${missPremium ? 'missing' : ''}">
+              <div class="field-head">
+                <span class="field-label"><span class="f-ico">🔑</span>희망 권리금</span>
+                <span class="req-pill">택 1 · 필수</span>
+              </div>
+              <p class="field-note">매수자에게 보여질 사장님의 호가예요. 정하신 금액 그대로 올리고, 바톤스가 임의로 깎거나 올리지 않습니다.</p>
+              <div class="premium-input-row ${neg ? 'is-off' : ''}">
+                <input class="input-box premium-input" id="sellerPremium" type="number" inputmode="numeric" min="1" step="100"
+                  placeholder="예: 5000" value="${esc(state.seller.askingPremium)}">
+                <span class="premium-unit">만 원</span>
+              </div>
+              <div class="premium-hint" id="sellerPremiumHint">${premiumInputHintHtml()}</div>
+              <button type="button" class="chip premium-nego-chip ${neg ? 'selected' : ''}" data-seller-nexo="1">
+                아직 미정 · 시세 협의
+              </button>
+              ${missPremium ? '<div class="field-err">희망 권리금을 숫자로 적거나, "아직 미정 · 시세 협의"를 골라주세요</div>' : ''}
+            </div>
+
+            <div class="field-block ${missPkg ? 'missing' : ''}">
+              <div class="field-head">
+                <span class="field-label"><span class="f-ico">🤝</span>통인수로 함께 넘길 항목</span>
+                <span class="req-pill">복수 선택</span>
+              </div>
+              <p class="field-note">많이 포함될수록 빈 가게 감가가 아닌 인계 가치까지 함께 협상할 수 있어요.</p>
+              <div class="opt-grid">${items.map(([t, s]) => optHtml(t, s, state.seller.packageItems.includes(t), 'data-seller-pkg')).join('')}</div>
+              ${missPkg ? '<div class="field-err">함께 넘길 항목을 1개 이상 골라주세요</div>' : ''}
+            </div>
+          </div>
+        `;
       },
-      valid: () => state.seller.packageItems.length > 0
+      valid: () => sellerPremiumFilled() && state.seller.packageItems.length > 0,
+      invalidMsg: () => {
+        const noPremium = !sellerPremiumFilled();
+        const noPkg = state.seller.packageItems.length === 0;
+        if (noPremium && noPkg) return '희망 권리금을 숫자로 적거나 "아직 미정 · 시세 협의"를 골라주시고, 함께 넘길 항목도 1개 이상 골라주세요.';
+        if (noPremium) return '희망 권리금을 만 원 단위 숫자로 적거나, "아직 미정 · 시세 협의"를 골라주세요.';
+        return '통인수로 함께 넘길 항목을 1개 이상 골라주세요.';
+      }
     }
   ];
 
@@ -1437,16 +1532,33 @@
     return { dep: dep, rent: rent, prm: prm, total: total };
   }
 
-  function sellerEstimate() {
-    const mult = CATEGORY_MULTIPLES[state.seller.category] || { minM: 8, maxM: 12 };
-    const baseProfit = PROFIT_MID[state.seller.profit] || 450;
-    const effectiveProfit = state.seller.workType.indexOf('직접') >= 0 ? Math.max(150, baseProfit - 200) : baseProfit;
-    const pkgBonus = state.seller.packageItems.length >= 4 ? 1.1 : 1.0;
-    return {
-      mult: mult,
-      minVal: Math.round(effectiveProfit * mult.minM * pkgBonus / 100) * 100,
-      maxVal: Math.round(effectiveProfit * mult.maxM * pkgBonus / 100) * 100
-    };
+  // 희망 권리금: 사장님이 직접 입력한 금액(만 원) 또는 '시세 협의'
+  function askingPremiumMan() {
+    const n = Math.round(Number(String(state.seller.askingPremium).replace(/[^0-9.]/g, '')));
+    return n > 0 ? n : 0;
+  }
+
+  function sellerPremiumFilled() {
+    return !!state.seller.premiumNegotiable || askingPremiumMan() > 0;
+  }
+
+  // 저장 payload에 넣을 값: 숫자(만 원) 또는 '협의'
+  function askingPremiumValue() {
+    if (askingPremiumMan() > 0) return askingPremiumMan();
+    return '협의';
+  }
+
+  // 화면에 보여줄 문구
+  function askingPremiumLabel() {
+    if (askingPremiumMan() > 0) return formatMan(askingPremiumMan());
+    return '시세 협의';
+  }
+
+  function premiumInputHintHtml() {
+    const n = askingPremiumMan();
+    if (state.seller.premiumNegotiable) return '매물에 <strong>「희망 권리금 · 시세 협의」</strong>로 올라가요';
+    if (n > 0) return `매물에 <strong>희망 권리금 ${formatMan(n)}</strong>으로 올라가요`;
+    return '만 원 단위 숫자만 (예: 5000) · 정하지 못하셨으면 아래 칩을 골라주세요';
   }
 
   function wonText(cap) {
@@ -1548,22 +1660,22 @@
       anonPill.textContent = '🔒 가게·대표자 신분 비공개';
       heroKicker.textContent = '🍽️ 알짜 음식점 통인수 · 가치 방어';
       heroTitle.innerHTML = '키운 가치 그대로, <em>제 값</em> 받고<br>내 가게 온전히 넘기세요';
-      heroDesc.textContent = '빈 가게 집기 감가로 헐값에 넘기지 마세요. 1년치 순수익과 레시피·단골 가치까지 계산해 드리고, 가게·대표자 신분은 철저히 비공개로 보호합니다.';
+      heroDesc.textContent = '빈 가게 집기 감가로 헐값에 넘기지 마세요. 상권 바닥권리부터 순수익·레시피·단골 인계 가치까지 함께 짚어, 사장님이 부르신 희망 권리금으로 제값 협상을 도와드립니다. 가게·대표자 신분은 철저히 비공개로 보호합니다.';
       hookBox.innerHTML = `
         <div class="hook-title">
-          <span>월 순수익 600만 원 매장 기준 · 예상 권리금 차이</span>
-          <span>업종 평균</span>
+          <span>같은 가게, 협상 근거가 다릅니다</span>
+          <span>가격은 사장님이</span>
         </div>
         <div class="bar-row">
-          <div class="bar-meta"><span>일반 부동산 (집기 감가 후려치기)</span><strong>약 3,000만 원</strong></div>
+          <div class="bar-meta"><span>일반 부동산 (집기 잔존가치만 따지는 감가 협상)</span><strong>바닥권리·영업권 값 빠짐</strong></div>
           <div class="bar-track"><div class="bar-fill-bad" style="width:38%;"></div></div>
         </div>
         <div class="bar-row">
-          <div class="bar-meta"><span>바톤스 (1년치 순수익 + 인계 패키지)</span><strong>7,200만 원+</strong></div>
+          <div class="bar-meta"><span>바톤스 (바닥권리 + 매출 증빙 + 인계 가치까지)</span><strong>사장님 호가에서 협상</strong></div>
           <div class="bar-track"><div class="bar-fill-good" style="width:92%;"></div></div>
         </div>
       `;
-      ctaText.textContent = '1분 익명 권리금 진단받기';
+      ctaText.textContent = '1분 익명으로 희망 권리금 접수';
       heroNote.textContent = '선입금 0원 · 초기 탐색 중 상호 비공개 · 방문 전 매수자 검증';
       pillarsLabel.textContent = '사장님이 믿고 맡기시는 3가지 이유';
       pillarsTag.textContent = '선입금 0원 · 정식 계약';
@@ -1571,8 +1683,8 @@
         <div class="pillar">
           <div class="pillar-ico">📊</div>
           <div>
-            <h3>감가상각이 아닌 '수익·노하우' 가치 평가</h3>
-            <p>실제 순수익에 레시피·발주처·직원 승계 프리미엄을 얹어 당당하게 제 값을 요구할 리포트를 만들어 드려요.</p>
+            <h3>가격은 사장님이 정합니다</h3>
+            <p>바톤스가 권리금을 임의로 찍어드리지 않아요. 사장님이 부르신 희망 권리금에서 시작해, 상권 바닥권리·매출 증빙·시설 감가를 정리한 정밀 감정 리포트로 양측이 납득하는 협상을 도와드립니다.</p>
           </div>
         </div>
         <div class="pillar">
@@ -1591,8 +1703,8 @@
         </div>
       `;
       stepsContainer.innerHTML = `
-        <div class="step-item"><span class="step-num">1</span><div><strong>1분 익명 등록</strong><span>상호 비공개로 업종·순수익·인계 조건만 입력해 예상 권리금을 확인해요.</span></div></div>
-        <div class="step-item"><span class="step-num">2</span><div><strong>검증된 인수자만 연결</strong><span>비밀유지서약(NDA)과 자금 확인을 거친 진성 매수자에게만 사장님 동의 후 상호·현장을 공개해요.</span></div></div>
+        <div class="step-item"><span class="step-num">1</span><div><strong>1분 익명 등록</strong><span>상호 비공개로 업종·순수익·인계 조건과 희망 권리금(또는 시세 협의)을 적으면, 조건에 맞는 대기 매수자와 매칭을 시작해요.</span></div></div>
+        <div class="step-item"><span class="step-num">2</span><div><strong>검증된 인수자만 연결</strong><span>비밀유지서약(NDA)과 자금 확인을 거친 진성 매수자에게만 사장님 동의 후 상호·현장을 공개하고, 바닥권리·매출·시설 감가를 담은 정밀 감정 리포트로 협상을 진행해요.</span></div></div>
         <div class="step-item"><span class="step-num">3</span><div><strong>권리금 가계약 &amp; 사전 매장 체험</strong><span>임대차 전에 권리금 가계약(전자계약)으로 잔금일까지 인계 기간을 확보해요. 그 기간 매수자가 매장에서 직접 일하며 운영·발주를 익힙니다.</span></div></div>
         <div class="step-item"><span class="step-num">4</span><div><strong>임대차 계약일에 권리금 전액 정산</strong><span>건물주 동의를 확인한 뒤 핵심 레시피를 마지막에 전수하고, 제휴 공인중개사 입회 아래 임대차 계약을 쓰는 날 권리금 잔금 100%를 받아요.</span></div></div>
       `;
@@ -1656,34 +1768,37 @@
     const errMsg = state.stepErr;
     if (state.submitted) {
       if (state.role === 'seller') {
-        const est = sellerEstimate();
-        const minVal = est.minVal;
-        const maxVal = est.maxVal;
+        const neg = state.seller.premiumNegotiable && askingPremiumMan() === 0;
 
         body.innerHTML = `
           <div class="result-box">
-            <span class="step-badge">🔒 1단계 · 익명 시세 조회 완료 (매물 미등록)</span>
-            <h2 class="q-title" style="margin-top:10px;">예상 영업권리금 밴드가 산출됐어요</h2>
+            <span class="step-badge">🔒 1단계 · 익명 조건 접수 완료 (매물 미등록)</span>
+            <h2 class="q-title" style="margin-top:10px;">희망 권리금까지 접수됐어요</h2>
             <p class="q-sub">${esc(state.seller.district)} · ${esc(state.seller.category)}</p>
             <div class="val-highlight">
-              <div class="lbl">예상 영업권리금 (시설 잔존가치 별도)</div>
-              <div class="num">${formatMan(minVal)} ~ ${formatMan(maxVal)}</div>
-              <div class="desc">${state.seller.workType.includes('직접') ? '사장님 직접 참여분(대체 인건비) 보정 반영 · ' : '오토/반오토 운영 기준 · '}인계 패키지 ${state.seller.packageItems.length}개 포함 시 권리금 방어에 유리한 구간입니다.</div>
+              <div class="lbl">희망 권리금 · 사장님 입력</div>
+              <div class="num ${neg ? 'negotiable' : ''}">${askingPremiumLabel()}</div>
+              <div class="desc">입력하신 조건으로 바톤스 대기 매수자와 매칭을 시작할 수 있어요. 권리금 금액은 바톤스가 임의로 정하거나 깎지 않습니다.</div>
             </div>
             <div class="appraisal-note">
               <span class="ico">📑</span>
-              <span>※ 위 금액은 순수익 기반 예상치이며, 실제 매수자 매칭 시 시설 연식·감가상각(냉난방기·집기 등)을 반영한 <strong>바톤스 정밀 감정 리포트</strong>가 제공됩니다.</span>
+              <span>※ 실제 매수자 매칭 시 상권 바닥권리 · 매출 증빙 · 시설 연식(감가상각)을 종합 반영한 <strong>바톤스 정밀 감정 리포트</strong>로 양측이 납득하는 협상을 도와드립니다.</span>
             </div>
 
             ${state.seller.registered ? `
               <div class="privacy-seal" style="margin-bottom:14px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent);">
                 <span>✅</span>
-                <span><strong>2단계 비공개 매물 등록 완료!</strong><br>남겨주신 ${state.seller.notifyChannel === 'sms' ? '문자' : 'SNS'}(${esc(state.seller.contact)})로 연락 닿는 진성 인수자만 연결해 드릴게요. ${state.seller.area || state.seller.deposit || state.seller.rent ? `<br><span style="font-size:11.5px; opacity:0.85;">(등록 조건: 매장 ${esc(state.seller.area || '-')}평${bandOfPyeong(state.seller.area) ? ` (${esc(bandOfPyeong(state.seller.area))})` : ''} · 보증금 ${esc(state.seller.deposit || '-')} · 월세 ${esc(state.seller.rent || '-')} · 관리비 ${esc(state.seller.maintenance || '-')})</span>` : ''}</span>
+                <span><strong>2단계 비공개 매물 등록 완료!</strong><br>남겨주신 ${state.seller.notifyChannel === 'sms' ? '문자' : 'SNS'}(${esc(state.seller.contact)})로 연락 닿는 진성 인수자만 연결해 드릴게요. ${state.seller.area || state.seller.deposit || state.seller.rent ? `<br><span style="font-size:11.5px; opacity:0.85;">(등록 조건: 희망 권리금 ${esc(askingPremiumLabel())} · 매장 ${esc(state.seller.area || '-')}평${bandOfPyeong(state.seller.area) ? ` (${esc(bandOfPyeong(state.seller.area))})` : ''} · 보증금 ${esc(state.seller.deposit || '-')} · 월세 ${esc(state.seller.rent || '-')} · 관리비 ${esc(state.seller.maintenance || '-')})</span>` : ''}</span>
               </div>
             ` : `
               <div style="margin-top:14px; padding:14px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface-2);">
                 <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:4px;">2단계 · 실제 매수자 제안을 받고 싶으신가요? (선택)</div>
-                <p style="font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; line-height:1.5;">지금은 단순 시세 조회라 매수자에게 노출되지 않았어요. 바톤스는 <strong>연락이 닿는 실매물만 연결(허위매물 0%)</strong>하므로, 매수자가 원하는 평수·보증금·월세·권리금 상한에 맞춰드릴 수 있도록 아래 <strong>매장 실평수·임대 조건</strong>과 알림받을 채널을 남겨주세요.</p>
+                <p style="font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; line-height:1.5;">지금은 조건만 접수된 상태라 매수자에게 노출되지 않았어요. 바톤스는 <strong>연락이 닿는 실매물만 연결(허위매물 0%)</strong>하므로, 매수자가 원하는 평수·보증금·월세·권리금 상한에 맞춰드릴 수 있도록 아래 <strong>희망 권리금·매장 실평수·임대 조건</strong>과 알림받을 채널을 남겨주세요.</p>
+
+                <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:8px;">
+                  <span style="font-size:11.5px; font-weight:700; color:var(--ink);">🔑 희망 권리금 (1단계 입력)</span>
+                  <strong style="font-size:12.5px; color:var(--accent);">${esc(askingPremiumLabel())}</strong>
+                </div>
 
                 <div style="background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
                   <div style="font-size:11.5px; font-weight:700; color:var(--ink); margin-bottom:6px;">🏢 매장 규모·임대차 조건 (매수자 조건 매칭용)</div>
@@ -1728,7 +1843,7 @@
                 </div>
               </div>
             `}
-            <button type="button" class="btn-ghost" style="width:100%; margin-top:10px;" id="resetBtn">다른 조건으로 다시 계산해 보기</button>
+            <button type="button" class="btn-ghost" style="width:100%; margin-top:10px;" id="resetBtn">다른 조건으로 다시 접수하기</button>
           </div>
         `;
       } else {
@@ -1832,16 +1947,16 @@
         }
         state.seller.registered = true;
         state.seller.regError = '';
-        const sEst = sellerEstimate();
         const areaBand = bandOfPyeong(areaNum);
         saveLead({
           type: '사장님(실매물 등록)',
-          summary: `${state.seller.district} · ${state.seller.category} · ${areaNum}평(${areaBand}) · ${state.seller.profit}`,
-          detail: `매장 ${areaNum}평 · ${state.seller.workType} · 보증금 ${state.seller.deposit || '-'} / 월세 ${state.seller.rent || '-'} / 관리비 ${state.seller.maintenance || '-'} · 인계: ${state.seller.packageItems.join(', ')}`,
+          summary: `${state.seller.district} · ${state.seller.category} · ${areaNum}평(${areaBand}) · 희망 권리금 ${askingPremiumLabel()} · ${state.seller.profit}`,
+          detail: `희망 권리금 ${askingPremiumLabel()} · 매장 ${areaNum}평 · ${state.seller.workType} · 보증금 ${state.seller.deposit || '-'} / 월세 ${state.seller.rent || '-'} / 관리비 ${state.seller.maintenance || '-'} · 인계: ${state.seller.packageItems.join(', ')}`,
           fields: {
             role: 'seller',
             district: state.seller.district,
             category: state.seller.category,
+            askingPremium: askingPremiumValue(),
             areaPyeong: areaNum,
             areaBand: areaBand,
             profit: state.seller.profit,
@@ -1849,9 +1964,7 @@
             packageItems: state.seller.packageItems.slice(),
             deposit: state.seller.deposit,
             rent: state.seller.rent,
-            maintenance: state.seller.maintenance,
-            premiumEstimateMin: sEst.minVal,
-            premiumEstimateMax: sEst.maxVal
+            maintenance: state.seller.maintenance
           },
           contact: `${state.seller.notifyChannel.toUpperCase()}: ${state.seller.contact}`,
           at: new Date().toLocaleString('ko-KR')
@@ -1948,6 +2061,29 @@
       };
     });
 
+    // 희망 권리금: 숫자 입력과 '시세 협의' 중 하나만 남긴다
+    document.querySelectorAll('[data-seller-nexo]').forEach(el => {
+      el.onclick = () => {
+        state.seller.premiumNegotiable = !state.seller.premiumNegotiable;
+        if (state.seller.premiumNegotiable) state.seller.askingPremium = '';
+        state.stepErr = '';
+        renderSurvey();
+      };
+    });
+    const sPremium = document.getElementById('sellerPremium');
+    const sPremiumHint = document.getElementById('sellerPremiumHint');
+    if (sPremium) sPremium.oninput = (e) => {
+      state.seller.askingPremium = e.target.value;
+      const hasVal = Number(state.seller.askingPremium) > 0;
+      if (hasVal) state.seller.premiumNegotiable = false;
+      state.stepErr = '';
+      if (sPremiumHint) sPremiumHint.innerHTML = premiumInputHintHtml();
+      const row = document.querySelectorAll('.premium-input-row')[0];
+      if (row) row.classList.toggle('is-off', !hasVal && state.seller.premiumNegotiable);
+      const negoChip = document.querySelectorAll('[data-seller-nexo]')[0];
+      if (negoChip) negoChip.classList.toggle('selected', state.seller.premiumNegotiable);
+    };
+
     document.querySelectorAll('[data-buyer-cat]').forEach(el => {
       el.onclick = () => { state.buyer.category = el.getAttribute('data-buyer-cat'); renderSurvey(); };
     });
@@ -2004,7 +2140,7 @@
         renderSurvey();
       } else {
         const entry = state.role === 'seller'
-          ? { type: '사장님(익명 시세조회 · 매물미등록)', summary: `${state.seller.district} · ${state.seller.category} · ${state.seller.profit}`, detail: `${state.seller.workType} · 인계: ${state.seller.packageItems.join(', ')}`, contact: '미입력(단순 시세 조회)', at: new Date().toLocaleString('ko-KR') }
+          ? { type: '사장님(익명 조건접수 · 매물미등록)', summary: `${state.seller.district} · ${state.seller.category} · 희망 권리금 ${askingPremiumLabel()} · ${state.seller.profit}`, detail: `${state.seller.workType} · 인계: ${state.seller.packageItems.join(', ')}`, fields: { role: 'seller', district: state.seller.district, category: state.seller.category, askingPremium: askingPremiumValue(), profit: state.seller.profit, workType: state.seller.workType, packageItems: state.seller.packageItems.slice() }, contact: '미입력(익명 조건 접수)', at: new Date().toLocaleString('ko-KR') }
           : (() => {
             const bm = buyerMoney();
             return {
