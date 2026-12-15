@@ -1531,16 +1531,6 @@
     '권리금 무관': null
   };
 
-  // 매수자 투입 가능 자기자본 구간 (대출 제외 · 만 원 단위)
-  const SELF_CAPITAL_BANDS = [
-    { v: '3,000만 원 미만', min: 0, max: 3000 },
-    { v: '3,000만 ~ 5,000만', min: 3000, max: 5000 },
-    { v: '5,000만 ~ 1억', min: 5000, max: 10000 },
-    { v: '1억 ~ 2억', min: 10000, max: 20000 },
-    { v: '2억 ~ 3억', min: 20000, max: 30000 },
-    { v: '3억 이상', min: 30000, max: Infinity }
-  ];
-
   const state = {
     role: 'seller',
     step: 0,
@@ -1575,7 +1565,6 @@
       deposit: '',
       rent: '',
       premium: '',
-      selfCapital: '',
       runType: '',
       consent: false,
       needItems: ['매출·지출 증빙 자료', '레시피·거래처 인계 패키지'],
@@ -1733,17 +1722,7 @@
                 ${Object.keys(PREMIUM_CAPS).map(o => chipHtml('data-buyer-premium', o, state.buyer.premium === o)).join('')}
               </div>
             </div>
-            <div class="field-block">
-              <div class="field-head">
-                <span class="field-label"><span class="f-ico">💳</span>투입 가능 자기자본<span class="field-hint">대출 제외</span></span>
-                <span class="req-pill">택 1 · 선택</span>
-              </div>
-              <p class="field-note">보증금·권리금에 쓸 수 있는 내 돈이에요. 대출은 빼고 지금 바로 쓸 수 있는 금액으로 골라주세요.</p>
-              <div class="chip-grid">
-                ${SELF_CAPITAL_BANDS.map(b => chipHtml('data-buyer-self', b.v, state.buyer.selfCapital === b.v)).join('')}
-              </div>
-            </div>
-            ${moneySummaryHtml()}
+            ${moneySummaryHtml()}            ${moneySummaryHtml()}
           </div>
         `;
       },
@@ -1914,23 +1893,6 @@
       : '숫자만 입력 (예: 25)';
   }
 
-  // 계산서에 자기자본과 조달 필요액을 함께 보여준다 (합계와 구분해서)
-  function selfCapitalRowsHtml(m) {
-    const band = SELF_CAPITAL_BANDS.find(b => b.v === state.buyer.selfCapital);
-    if (!band) {
-      return `<div class="sum-row muted"><span>내 자기자본 (대출 제외)</span><strong>선택 전</strong></div>`;
-    }
-    let hint = '';
-    if (m.total !== undefined && m.total !== null) {
-      if (band.max >= m.total) {
-        hint = `<div class="sum-foot" style="color:var(--accent);">고르신 자기자본 구간 안에서 조달 가능한 규모예요. 실제 조달 가능액은 매물·금융 심사에 따라 달라져요.</div>`;
-      } else {
-        hint = `<div class="sum-foot" style="color:var(--gold-ink);">합계 중 약 ${formatMan(m.total - band.max)} 이상은 대출·보증금 담보 등 별도 조달이 필요해요. (심사 결과에 따라 달라져요)</div>`;
-      }
-    }
-    return `<div class="sum-row muted"><span>내 자기자본 (대출 제외)</span><strong>${esc(band.v)}</strong></div>${hint}`;
-  }
-
   function moneySummaryHtml() {
     const m = buyerMoney();
     const totalTxt = m.total === undefined ? '선택 전' : (m.total === null ? '상한 없음' : formatMan(m.total));
@@ -1945,7 +1907,6 @@
         <div class="sum-line"></div>
         <div class="sum-row total"><span>보증금·권리금 합계</span><strong>${esc(totalTxt)}</strong></div>
         <div class="sum-row muted"><span>매달 나가는 월세</span><strong>${esc(wonText(m.rent))}</strong></div>
-        ${selfCapitalRowsHtml(m)}
         <div class="sum-foot">보증금과 권리금만 더한 금액이에요. 인테리어·시설 투자와 초기 운영자금은 빠져 있어요. 권리금은 매수자 수수료 0원, 임대차 법정 복비는 별도예요.</div>
       </div>
     `;
@@ -2235,7 +2196,6 @@
               <div class="sum-line"></div>
               <div class="sum-row total"><span>보증금·권리금 합계</span><strong>${esc(bTotalTxt)}</strong></div>
               <div class="sum-row muted"><span>매달 나가는 월세</span><strong>${esc(wonText(bm.rent))}</strong></div>
-              ${selfCapitalRowsHtml(bm)}
               ${state.buyer.runType ? `<div class="sum-row"><span>희망 운영 형태</span><strong>${esc(state.buyer.runType)}</strong></div>` : ''}
               <div class="sum-foot">보증금과 권리금만 더한 금액이고, 인테리어·초기 운영자금은 빠져 있어요. 인계 희망 ${state.buyer.needItems.length}개 항목은 매물별 일치율에 함께 반영돼요.</div>
             </div>
@@ -2300,7 +2260,7 @@
         const buyerLead = {
           type: '인수자(알림 신청)',
           summary: `${state.buyer.district} · ${state.buyer.category} · ${state.buyer.area} · 보증금·권리금 합계 ${bm.total === undefined || bm.total === null ? '미설정' : formatMan(bm.total)}`,
-          detail: `보증금 ${wonText(bm.dep)} / 월세 ${wonText(bm.rent)} / 권리금 ${wonText(bm.prm)} · 인계: ${state.buyer.needItems.join(', ')} · 자기자본: ${state.buyer.selfCapital || '미선택'} · 희망 운영: ${state.buyer.runType || '미선택'}`,
+          detail: `보증금 ${wonText(bm.dep)} / 월세 ${wonText(bm.rent)} / 권리금 ${wonText(bm.prm)} · 인계: ${state.buyer.needItems.join(', ')} · 희망 운영: ${state.buyer.runType || '미선택'}`,
           fields: {
             role: 'buyer',
             district: state.buyer.district,
@@ -2309,8 +2269,6 @@
             depositMax: bm.dep,
             rentMax: bm.rent,
             premiumMax: bm.prm,
-            selfCapital: state.buyer.selfCapital || null,
-            selfCapitalMax: (SELF_CAPITAL_BANDS.find(b => b.v === state.buyer.selfCapital) || {}).max,
             runType: state.buyer.runType || null,
             totalInvestmentMax: bm.total === undefined ? null : bm.total,
             needItems: state.buyer.needItems.slice(),
@@ -2444,9 +2402,6 @@
     document.querySelectorAll('[data-buyer-premium]').forEach(el => {
       el.onclick = () => { state.buyer.premium = el.getAttribute('data-buyer-premium'); renderSurvey(); };
     });
-    document.querySelectorAll('[data-buyer-self]').forEach(el => {
-      el.onclick = () => { state.buyer.selfCapital = el.getAttribute('data-buyer-self'); renderSurvey(); };
-    });
     document.querySelectorAll('[data-buyer-run]').forEach(el => {
       el.onclick = () => { state.buyer.runType = el.getAttribute('data-buyer-run'); renderSurvey(); };
     });
@@ -2527,7 +2482,7 @@
             return {
               type: '인수자(익명 조건조회)',
               summary: `${state.buyer.district} · ${state.buyer.category} · ${state.buyer.area} · 보증금·권리금 합계 ${bm.total === undefined || bm.total === null ? '미설정' : formatMan(bm.total)}`,
-              detail: `보증금 ${wonText(bm.dep)} / 월세 ${wonText(bm.rent)} / 권리금 ${wonText(bm.prm)} · 인계: ${state.buyer.needItems.join(', ')} · 자기자본: ${state.buyer.selfCapital || '미선택'} · 희망 운영: ${state.buyer.runType || '미선택'}`,
+              detail: `보증금 ${wonText(bm.dep)} / 월세 ${wonText(bm.rent)} / 권리금 ${wonText(bm.prm)} · 인계: ${state.buyer.needItems.join(', ')} · 희망 운영: ${state.buyer.runType || '미선택'}`,
               fields: {
                 role: 'buyer',
                 district: state.buyer.district,
@@ -2536,8 +2491,6 @@
                 depositMax: bm.dep,
                 rentMax: bm.rent,
                 premiumMax: bm.prm,
-                selfCapital: state.buyer.selfCapital || null,
-                selfCapitalMax: (SELF_CAPITAL_BANDS.find(b => b.v === state.buyer.selfCapital) || {}).max,
                 runType: state.buyer.runType || null,
                 totalInvestmentMax: bm.total === undefined ? null : bm.total,
                 needItems: state.buyer.needItems.slice(),
