@@ -95,6 +95,30 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* 한글 줄바꿈: 단어 중간에서 끊기지 않게 (모바일에서 '잇습니/다', '순/수익' 방지)
+     한 단어가 한 줄에 다 안 들어갈 때만 overflow-wrap이 예외로 끊는다. */
+  h1, h2, h3, h4, p, li, label,
+  .hero-kicker,
+  .hero-note,
+  .top-badge,
+  .role-btn,
+  .rb-sub,
+  .trust-pill strong,
+  .trust-pill span,
+  .winwin-head,
+  .ww-side strong,
+  .ww-side p,
+  .winwin-foot,
+  .pillar p,
+  .section-head span,
+  .step-item strong,
+  .step-item span,
+  .cta-btn,
+  .web-beta {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
   .wrap {
     max-width: 520px;
     margin: 0 auto;
@@ -1266,7 +1290,7 @@
     <div class="trust-pill">
       <span class="t-ico">📝</span>
       <strong>권리금 전자계약</strong>
-      <span>법정 복비 외 추가금 0원</span>
+      <span>투명한 정찰제 수수료</span>
     </div>
     <div class="trust-pill">
       <span class="t-ico">🔍</span>
@@ -1863,9 +1887,9 @@
         </div>
       `;
       ctaText.textContent = '비공개 인수창업 매물 알림 신청';
-      heroNote.textContent = '매수자 권리금 수수료 0원 · 법정 복비 외 추가금 0원 · 선입금 없음';
+      heroNote.textContent = '매수자 권리금 수수료 0원 · 매도자 2% 정찰제 · 선입금 없음';
       pillarsLabel.textContent = '사기·허위매물 걱정 없는 3가지 이유';
-      pillarsTag.textContent = '수수료 0원 · 추가금 0원';
+      pillarsTag.textContent = '투명한 정찰제 수수료';
       pillarsContainer.innerHTML = `
         <div class="pillar">
           <div class="pillar-ico">💸</div>
@@ -1885,7 +1909,7 @@
           <div class="pillar-ico">🔒</div>
           <div>
             <h3>매수자 수수료 0원 · 권리금 전자계약</h3>
-            <p>매수자 권리금 수수료는 0원이고, 부동산에는 임대차 법정 복비(최대 0.9%) 외에 추가금을 한 푼도 내지 않아요. 권리금은 바톤스 전자계약으로 처리하고, 잔금은 임대차 계약일(잔금일)에 인계를 다 확인한 뒤 치르는 구조예요.</p>
+            <p>매수자 권리금 수수료는 0원이고, 바톤스가 받는 수수료는 매도자 2% 정찰제로 미리 정해져 있어요. 임대차 법정 복비(최대 0.9%)는 계약을 맡은 공인중개사에 내는 별도 비용입니다. 권리금은 바톤스 전자계약으로 처리하고, 잔금은 임대차 계약일(잔금일)에 인계를 다 확인한 뒤 치르는 구조예요.</p>
           </div>
         </div>
       `;
