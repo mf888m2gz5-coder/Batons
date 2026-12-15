@@ -72,7 +72,7 @@ web_css = """  .hidden {
     display: none !important;
   }
 
-  .web-beta {
+  .web-notice {
     margin: 18px 4px 0;
     padding: 11px 13px;
     border: 1px dashed var(--line);
@@ -83,7 +83,7 @@ web_css = """  .hidden {
     background: transparent;
   }
 
-  .web-beta strong {
+  .web-notice strong {
     color: var(--ink-soft);
     font-weight: 700;
   }
@@ -92,12 +92,12 @@ web_css = """  .hidden {
 </style>"""
 html = html.replace(style_anchor, web_css, 1)
 
-# 3) 설문 카드 아래 시범 운영 안내 문구 -----------------------------------
+# 3) 설문 카드 아래 접수 안내 문구 ------------------------------------------
 drawer_anchor = '  <div class="owner-drawer">'
 assert drawer_anchor in html, "owner drawer anchor not found"
-beta_note = """  <p class="web-beta">
-    ※ 이 페이지는 <strong>오픈 준비용 시범 화면</strong>입니다. 설문에 입력하신 내용은 현재 서버로 전송되지 않고
-    이 브라우저에만 임시로 남습니다. 정식 접수·알림 기능은 곧 열 예정입니다.
+beta_note = """  <p class="web-notice">
+    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 담당자가 내용을 확인한 뒤 남겨주신 연락처로
+    순서대로 연락드리며, 매물 매칭·알림도 확인 순서대로 진행됩니다.
   </p>
 
 """ + drawer_anchor

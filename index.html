@@ -114,8 +114,8 @@
   .step-item strong,
   .step-item span,
   .cta-btn,
-  .beta-note,
-  .web-beta {
+  .receipt-note,
+  .web-notice {
     word-break: keep-all;
     overflow-wrap: break-word;
   }
@@ -1305,21 +1305,31 @@
     color: var(--ink-faint);
   }
 
-  /* 시범 운영(사전 접수) 안내 — 설문 완료 화면에도 같은 사실을 알린다 */
-  .beta-note {
+  /* 접수 완료 안내 — 정식 접수(담당자 전달) 상태 */
+  .receipt-note {
     margin-top: 14px;
     padding: 12px 13px;
-    border: 1px dashed var(--line);
+    border: 1px solid var(--accent);
     border-radius: 12px;
-    background: var(--surface-2);
+    background: var(--accent-soft);
     font-size: 11.5px;
     line-height: 1.62;
-    color: var(--ink-faint);
+    color: var(--accent);
   }
 
-  .beta-note strong {
-    color: var(--ink-soft);
+  .receipt-note strong {
+    color: var(--accent);
     font-weight: 700;
+  }
+
+  .receipt-note.warn {
+    border-color: var(--line);
+    background: var(--surface-2);
+    color: var(--ink-soft);
+  }
+
+  .receipt-note.warn strong {
+    color: var(--ink);
   }
 
   .hidden {
@@ -1332,7 +1342,7 @@
     display: none !important;
   }
 
-  .web-beta {
+  .web-notice {
     margin: 18px 4px 0;
     padding: 11px 13px;
     border: 1px dashed var(--line);
@@ -1343,7 +1353,7 @@
     background: transparent;
   }
 
-  .web-beta strong {
+  .web-notice strong {
     color: var(--ink-soft);
     font-weight: 700;
   }
@@ -1432,9 +1442,9 @@
     <div id="surveyBody"></div>
   </section>
 
-  <p class="web-beta">
-    ※ 이 페이지는 <strong>오픈 준비용 시범 화면</strong>입니다. 설문에 입력하신 내용은 현재 서버로 전송되지 않고
-    이 브라우저에만 임시로 남습니다. 정식 접수·알림 기능은 곧 열 예정입니다.
+  <p class="web-notice">
+    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 담당자가 내용을 확인한 뒤 남겨주신 연락처로
+    순서대로 연락드리며, 매물 매칭·알림도 확인 순서대로 진행됩니다.
   </p>
 
   <div class="owner-drawer">
@@ -1555,6 +1565,7 @@
       notifyChannel: 'sms',
       contact: '',
       registered: false,
+      receipt: '',
       regError: ''
     },
     buyer: {
@@ -1571,6 +1582,7 @@
       notifyChannel: 'sms',
       contact: '',
       registered: false,
+      receipt: '',
       regError: ''
     }
   };
@@ -1994,6 +2006,58 @@
     `;
   }
 
+  // 바톤스 접수 웹훅 (Google Apps Script 웹 앱) — 접수 1건이 시트 한 줄 + 담당자 메일이 된다
+  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxOZfFu9iNega4HPeEKswyIBNhtAxHGJdqYqFA289ZuRS6-9pwEJ6x3xFqzLfSK8Slw/exec';
+
+  // Apps Script 웹 앱은 CORS 헤더를 주지 않는다 → no-cors + text/plain 으로 보낸다(응답 본문은 못 읽는다).
+  // 전송이 실패해도 화면은 멈추지 않게 하고, 접수는 아래 localStorage 백업에 그대로 남긴다.
+  // onResult('sending'|'sent'|'failed') 로 화면 안내 문구를 실제 결과에 맞춘다.
+  function sendToBatons(fields, contact, notifyChannel, onResult) {
+    let payload;
+    try {
+      payload = Object.assign({}, fields || {});
+      payload.contact = contact;
+      if (notifyChannel) payload.notifyChannel = notifyChannel;
+      if (!payload.privacyConsentAt) payload.privacyConsentAt = new Date().toLocaleString('ko-KR');
+    } catch (e) {
+      if (onResult) onResult('failed');
+      return;
+    }
+    const body = JSON.stringify(payload);
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (onResult) { try { onResult(result); } catch (e) {} }
+    };
+    const beacon = () => {
+      try {
+        if (navigator.sendBeacon) navigator.sendBeacon(WEBHOOK_URL, new Blob([body], { type: 'text/plain;charset=utf-8' }));
+      } catch (e) {}
+    };
+    // 응답을 기다리는 동안에도 화면은 그대로 쓸 수 있게 두고, 10초까지 응답이 없으면 실패로 본다.
+    const timer = setTimeout(() => finish('failed'), 10000);
+    try {
+      const req = fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body,
+        keepalive: true
+      });
+      if (req && typeof req.then === 'function') {
+        req.then(() => finish('sent')).catch(() => { beacon(); finish('failed'); });
+      } else {
+        beacon();
+        finish('failed');
+      }
+    } catch (e) {
+      beacon();
+      finish('failed');
+    }
+  }
+
   function getLeads() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -2136,6 +2200,37 @@
     }
   }
 
+  // 완료 화면 접수 안내 — 연락처를 남겼는지, 전송이 실제로 나갔는지에 따라 문구가 달라진다
+  function receiptNoteHtml(channel, contact, status) {
+    const has = String(contact || '').trim().length >= 3;
+    if (status === 'sending') {
+      return `
+        <div class="receipt-note">
+          <strong>접수 내용을 바톤스로 보내는 중입니다…</strong> 잠시만 기다려 주세요.
+        </div>
+      `;
+    }
+    if (status === 'failed') {
+      return `
+        <div class="receipt-note warn">
+          <strong>※ 지금은 바톤스로 전송되지 않았습니다.</strong> 입력하신 조건은 이 기기(브라우저)에 저장돼 있어요. 네트워크 연결을 확인한 뒤 다시 접수해 주시면 담당자에게 전달됩니다.
+        </div>
+      `;
+    }
+    if (has) {
+      return `
+        <div class="receipt-note">
+          <strong>✅ 접수 완료 · 바톤스 담당자에게 전달됐습니다.</strong> 남겨주신 ${channel === 'sms' ? '문자' : 'SNS'}(${esc(contact)})로 접수 내용을 확인한 뒤 순서대로 연락드립니다. 매물 매칭과 알림도 담당자 확인 순서대로 진행돼요.
+        </div>
+      `;
+    }
+    return `
+      <div class="receipt-note">
+        <strong>✅ 접수 완료 · 바톤스 담당자에게 전달됐습니다.</strong> 다만 연락처를 남기지 않아 담당자가 먼저 연락드릴 수는 없어요. 알림받으실 채널과 연락처를 남겨주시면 접수 내용을 확인한 뒤 순서대로 연락드립니다.
+      </div>
+    `;
+  }
+
   function renderSurvey() {
     const body = document.getElementById('surveyBody');
     const errMsg = state.stepErr;
@@ -2217,9 +2312,7 @@
                 </div>
               </div>
             `}
-            <div class="beta-note">
-              <strong>※ 지금은 시범 운영(사전 접수) 단계입니다.</strong> 입력하신 내용은 아직 바톤스 서버로 전송되지 않고 이 기기(브라우저)에만 임시로 저장돼요. 매물 매칭·알림 발송은 정식 접수가 열리면 순서대로 진행됩니다.
-            </div>
+            ${receiptNoteHtml(state.seller.notifyChannel, state.seller.registered ? state.seller.contact : '', state.seller.receipt)}
 
             <button type="button" class="btn-ghost" style="width:100%; margin-top:10px;" id="resetBtn">다른 조건으로 다시 접수하기</button>
           </div>
@@ -2283,9 +2376,7 @@
                 <button type="button" class="btn-next" style="width:100%; margin-top:10px;" id="buyerRegBtn">비공개 실매물 알림 신청하기</button>
               </div>
             `}
-            <div class="beta-note">
-              <strong>※ 지금은 시범 운영(사전 접수) 단계입니다.</strong> 입력하신 내용은 아직 바톤스 서버로 전송되지 않고 이 기기(브라우저)에만 임시로 저장돼요. 매물 매칭·알림 발송은 정식 접수가 열리면 순서대로 진행됩니다.
-            </div>
+            ${receiptNoteHtml(state.buyer.notifyChannel, state.buyer.registered ? state.buyer.contact : '', state.buyer.receipt)}
 
             <button type="button" class="btn-ghost" style="width:100%; margin-top:10px;" id="resetBtn">조건 다시 입력하기</button>
           </div>
@@ -2332,7 +2423,7 @@
         state.seller.registered = true;
         state.seller.regError = '';
         const areaBand = bandOfPyeong(areaNum);
-        saveLead({
+        const sellerLead = {
           type: '사장님(실매물 등록)',
           summary: `${state.seller.district} · ${state.seller.category} · ${areaNum}평(${areaBand}) · 희망 권리금 ${askingPremiumLabel()} · ${state.seller.profit || '미입력 · 추후 협의'}`,
           detail: `희망 권리금 ${askingPremiumLabel()} · 매장 ${areaNum}평 · ${state.seller.workType} · 보증금 ${state.seller.deposit || '-'} / 월세 ${state.seller.rent || '-'} / 관리비 ${state.seller.maintenance || '-'} · 인계: ${state.seller.packageItems.join(', ')} · 매각 사유: ${sellReasonLabel() || '미선택'}`,
@@ -2356,6 +2447,12 @@
           },
           contact: `${state.seller.notifyChannel.toUpperCase()}: ${state.seller.contact}`,
           at: new Date().toLocaleString('ko-KR')
+        };
+        saveLead(sellerLead);
+        state.seller.receipt = 'sending';
+        sendToBatons(sellerLead.fields, state.seller.contact.trim(), state.seller.notifyChannel, (res) => {
+          state.seller.receipt = res;
+          if (state.role === 'seller') renderSurvey();
         });
         renderSurvey();
         renderLeads();
@@ -2371,7 +2468,7 @@
         state.buyer.registered = true;
         state.buyer.regError = '';
         const bm = buyerMoney();
-        saveLead({
+        const buyerLead = {
           type: '인수자(알림 신청)',
           summary: `${state.buyer.district} · ${state.buyer.category} · ${state.buyer.area} · 보증금·권리금 합계 ${bm.total === undefined || bm.total === null ? '미설정' : formatMan(bm.total)}`,
           detail: `보증금 ${wonText(bm.dep)} / 월세 ${wonText(bm.rent)} / 권리금 ${wonText(bm.prm)} · 인계: ${state.buyer.needItems.join(', ')} · 자기자본: ${state.buyer.selfCapital || '미선택'} · 희망 운영: ${state.buyer.runType || '미선택'}`,
@@ -2393,6 +2490,12 @@
           },
           contact: `${state.buyer.notifyChannel.toUpperCase()}: ${state.buyer.contact}`,
           at: new Date().toLocaleString('ko-KR')
+        };
+        saveLead(buyerLead);
+        state.buyer.receipt = 'sending';
+        sendToBatons(buyerLead.fields, state.buyer.contact.trim(), state.buyer.notifyChannel, (res) => {
+          state.buyer.receipt = res;
+          if (state.role === 'buyer') renderSurvey();
         });
         renderSurvey();
         renderLeads();
@@ -2404,6 +2507,8 @@
         state.stepErr = '';
         state.seller.registered = false;
         state.buyer.registered = false;
+        state.seller.receipt = '';
+        state.buyer.receipt = '';
         state.seller.consent = false;
         state.buyer.consent = false;
         state.seller.regError = '';
@@ -2590,6 +2695,12 @@
             };
           })();
         saveLead(entry);
+        const anonRole = state.role;
+        state[anonRole].receipt = 'sending';
+        sendToBatons(entry.fields, '익명 접수 · 연락처 미입력', '', (res) => {
+          state[anonRole].receipt = res;
+          if (state.submitted && state.role === anonRole) renderSurvey();
+        });
         state.submitted = true;
         renderSurvey();
         renderLeads();
