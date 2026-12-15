@@ -96,8 +96,8 @@ html = html.replace(style_anchor, web_css, 1)
 drawer_anchor = '  <div class="owner-drawer">'
 assert drawer_anchor in html, "owner drawer anchor not found"
 beta_note = """  <p class="web-notice">
-    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 담당자가 내용을 확인한 뒤 남겨주신 연락처로
-    순서대로 연락드리며, 매물 매칭·알림도 확인 순서대로 진행됩니다.
+    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 담당자가 <strong>영업일 기준 1일 이내로</strong> 남겨주신
+    연락처로 전화상담해드립니다.
   </p>
 
 """ + drawer_anchor
