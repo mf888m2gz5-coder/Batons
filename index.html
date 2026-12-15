@@ -1308,18 +1308,24 @@
   /* 접수 완료 안내 — 정식 접수(담당자 전달) 상태 */
   .receipt-note {
     margin-top: 14px;
-    padding: 12px 13px;
+    padding: 13px 14px;
     border: 1px solid var(--accent);
     border-radius: 12px;
     background: var(--accent-soft);
-    font-size: 11.5px;
-    line-height: 1.62;
+    font-size: 12.5px;
+    line-height: 1.65;
     color: var(--accent);
   }
 
   .receipt-note strong {
     color: var(--accent);
     font-weight: 700;
+  }
+
+  /* 접수 완료 안내 2줄 — '접수되었습니다.' / '담당자가 영업일 기준 1일 이내로 전화상담해드립니다.' */
+  .receipt-note .receipt-line {
+    display: block;
+    margin-top: 4px;
   }
 
   .receipt-note.warn {
@@ -1443,8 +1449,8 @@
   </section>
 
   <p class="web-notice">
-    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 담당자가 내용을 확인한 뒤 남겨주신 연락처로
-    순서대로 연락드리며, 매물 매칭·알림도 확인 순서대로 진행됩니다.
+    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 담당자가 <strong>영업일 기준 1일 이내로</strong> 남겨주신
+    연락처로 전화상담해드립니다.
   </p>
 
   <div class="owner-drawer">
@@ -2139,13 +2145,15 @@
     if (has) {
       return `
         <div class="receipt-note">
-          <strong>✅ 접수 완료 · 바톤스 담당자에게 전달됐습니다.</strong> 남겨주신 ${channel === 'sms' ? '문자' : 'SNS'}(${esc(contact)})로 접수 내용을 확인한 뒤 순서대로 연락드립니다. 매물 매칭과 알림도 담당자 확인 순서대로 진행돼요.
+          <strong>접수되었습니다.</strong>
+          <span class="receipt-line">담당자가 영업일 기준 1일 이내로 전화상담해드립니다.</span>
         </div>
       `;
     }
     return `
       <div class="receipt-note">
-        <strong>✅ 접수 완료 · 바톤스 담당자에게 전달됐습니다.</strong> 다만 연락처를 남기지 않아 담당자가 먼저 연락드릴 수는 없어요. 알림받으실 채널과 연락처를 남겨주시면 접수 내용을 확인한 뒤 순서대로 연락드립니다.
+        <strong>접수되었습니다.</strong>
+        <span class="receipt-line">연락처를 남기지 않으셔서 전화상담은 어려워요. 위에서 알림을 신청하시면 담당자가 영업일 기준 1일 이내로 연락드립니다.</span>
       </div>
     `;
   }
