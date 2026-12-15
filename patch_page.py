@@ -12,7 +12,7 @@ OUT = pathlib.Path(__file__).resolve().parent / "index.html"
 
 BASE_URL = "https://batons.kr/"
 TITLE = "바톤스 · 외식업 인수창업 플랫폼"
-DESC = "넘기는 사장님은 제값, 시작하는 사장님은 실패 확률을 낮추는 외식업 인수창업 플랫폼 · 검증된 매출·레시피·단골 위에서 시작 · 선입금 0원 · 방문 전 상호 비공개"
+DESC = "넘기는 사장님은 제값, 시작하는 사장님은 실패 확률을 낮추는 외식업 인수창업 플랫폼 · 증빙으로 확인한 매출·레시피·단골 위에서 시작 · 선입금 0원 · 매도자 승인에 따른 단계별 정보 공개"
 
 html = SRC.read_text(encoding="utf-8")
 
