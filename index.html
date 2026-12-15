@@ -119,6 +119,15 @@
     overflow-wrap: break-word;
   }
 
+  /* 마지막 줄에 한 단어만 남는 어색한 줄바꿈을 피한다(지원 브라우저에서만 적용) */
+  h1, h2, h3, p,
+  .hero-note,
+  .step-item strong,
+  .step-item span,
+  .ww-side strong {
+    text-wrap: pretty;
+  }
+
   .wrap {
     max-width: 520px;
     margin: 0 auto;
