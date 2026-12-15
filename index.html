@@ -1605,69 +1605,13 @@
       valid: () => state.seller.category && state.seller.district.trim().length >= 2
     },
     {
-      title: '월 평균 순수익과 운영 형태를 알려주세요',
-      sub: '사장님 상주 여부는 꼭 골라주시고, 월 평균 순수익과 매각 사유는 선택이라 비워두셔도 됩니다. 같은 순수익도 사장님이 직접 뛰셨는지에 따라 매수자가 보는 수익 구조가 달라져요.',
+      title: '희망 권리금과 연락받으실 곳만 알려주세요',
+      sub: '권리금은 바톤스가 계산하지 않아요. 사장님이 부르신 금액으로 접수하고, 보증금·월세·평수·순수익 같은 세부 조건은 담당자가 전화로 확인합니다.',
       render: () => {
-        const profits = PROFIT_OPTIONS;
-        const workTypes = [
-          ['사장님 직접 상주', '주방·홀에 직접 참여하는 매장'],
-          ['매니저·점장 운영 (오토·반오토)', '직원·매니저가 주로 돌리는 매장']
-        ];
-        const missWork = !!state.stepErr && !state.seller.workType;
-        return `
-          <div class="field-group">
-            <div class="field-block">
-              <div class="field-head">
-                <span class="field-label"><span class="f-ico">💰</span>월 평균 순수익<span class="field-hint">매칭용 · 비공개</span></span>
-                <span class="req-pill">택 1 · 선택</span>
-              </div>
-              <p class="field-note">세금·인건비 빼고 사장님 통장에 실제로 남는 돈이에요. <strong>매수자 조건 매칭에만 쓰이며, 검증 전에는 비공개</strong>예요. 비워두고 넘어가셔도 됩니다.</p>
-              <div class="opt-grid">
-                ${profits.map(o => optHtml(o, '', state.seller.profit === o, 'data-seller-profit')).join('')}
-              </div>
-            </div>
-            <div class="field-block ${missWork ? 'missing' : ''}">
-              <div class="field-head">
-                <span class="field-label"><span class="f-ico">👤</span>사장님 상주 여부<span class="field-hint">운영 형태</span></span>
-                <span class="req-pill">택 1 · 필수</span>
-              </div>
-              <p class="field-note">매니저·점장 체제인지, 사장님이 직접 뛰시는지에 따라 매수자가 보는 순수익이 달라져요</p>
-              <div class="opt-grid">
-                ${workTypes.map(([t, s]) => optHtml(t, s, state.seller.workType === t, 'data-seller-work')).join('')}
-              </div>
-              ${missWork ? '<div class="field-err">사장님 상주 여부를 1개 골라주세요</div>' : ''}
-            </div>
-            <div class="field-block">
-              <div class="field-head">
-                <span class="field-label"><span class="f-ico">🧭</span>매각 사유</span>
-                <span class="req-pill">선택</span>
-              </div>
-              <p class="field-note">비워두셔도 접수돼요. 사유는 매수자에게 공개하지 않고 매칭·상담 참고로만 씁니다.</p>
-              <div class="chip-grid">
-                ${SELL_REASONS.map(o => chipHtml('data-seller-reason', o, state.seller.sellReason === o)).join('')}
-              </div>
-              ${state.seller.sellReason === '기타' ? `<input class="input-box" id="sellerReasonEtc" type="text" placeholder="사유를 짧게 적어주세요 (예: 가족 돌봄)" value="${esc(state.seller.sellReasonEtc)}" style="margin-top:8px; font-size:12.5px; padding:9px 10px;">` : ''}
-            </div>
-          </div>
-        `;
-      },
-      valid: () => !!state.seller.workType,
-      invalidMsg: () => '사장님 상주 여부(운영 형태)를 1개 골라주세요. 월 평균 순수익은 선택이라 비워두셔도 됩니다.'
-    },
-    {
-      title: '희망 권리금과 함께 넘길 항목을 정해주세요',
-      sub: '권리금은 바톤스가 계산하지 않아요. 사장님이 부르신 금액으로 매물을 올리고, 협상은 바닥권리·매출·시설 감가 자료로 도와드립니다.',
-      render: () => {
-        const items = [
-          ['시설·집기 전체', '주방 설비·홀 인테리어 일괄'],
-          ['핵심 레시피·조리법', '임대인 동의 확인 후 마지막 전수'],
-          ['식자재 거래처·단가', '납품 조건 유지 가능 여부 확인'],
-          ['숙련 직원 고용 승계', '주방/홀 인력 유지 희망 시'],
-          ['배달앱·플레이스·단골', '리뷰·단골 기반 운영 노하우']
-        ];
         const missPremium = !!state.stepErr && !sellerPremiumFilled();
-        const missPkg = !!state.stepErr && state.seller.packageItems.length === 0;
+        const missContact = !!state.stepErr && state.seller.contact.trim().length < 3;
         const neg = state.seller.premiumNegotiable;
+        const isSms = state.seller.notifyChannel === 'sms';
         return `
           <div class="field-group">
             <div class="field-block ${missPremium ? 'missing' : ''}">
@@ -1688,26 +1632,39 @@
               ${missPremium ? '<div class="field-err">희망 권리금을 숫자로 적거나, "아직 미정 · 시세 협의"를 골라주세요</div>' : ''}
             </div>
 
-            <div class="field-block ${missPkg ? 'missing' : ''}">
+            <div class="field-block ${missContact ? 'missing' : ''}">
               <div class="field-head">
-                <span class="field-label"><span class="f-ico">🤝</span>인수창업으로 함께 넘길 항목</span>
-                <span class="req-pill">복수 선택</span>
+                <span class="field-label"><span class="f-ico">📲</span>연락받으실 곳</span>
+                <span class="req-pill">택 1 · 필수</span>
               </div>
-              <p class="field-note">많이 포함될수록 빈 가게 감가가 아닌 인계 가치까지 함께 협상할 수 있어요.</p>
-              <div class="opt-grid">${items.map(([t, s]) => optHtml(t, s, state.seller.packageItems.includes(t), 'data-seller-pkg')).join('')}</div>
-              ${missPkg ? '<div class="field-err">함께 넘길 항목을 1개 이상 골라주세요</div>' : ''}
+              <p class="field-note">담당자가 이 연락처로 전화해 세부 조건을 확인합니다. 매수자에게는 사장님 승인 전까지 공개되지 않아요.</p>
+              <div class="opt-grid" style="grid-template-columns:1fr 1fr; margin-bottom:8px;">
+                <button type="button" class="opt-card ${isSms ? 'selected' : ''}" data-seller-ch="sms" style="padding:10px 11px;">
+                  <div><div style="font-size:13px;">문자(SMS)·전화</div></div>
+                  <span class="opt-check">${isSms ? '✓' : ''}</span>
+                </button>
+                <button type="button" class="opt-card ${!isSms ? 'selected' : ''}" data-seller-ch="sns" style="padding:10px 11px;">
+                  <div><div style="font-size:13px;">SNS(카톡·인스타)</div></div>
+                  <span class="opt-check">${!isSms ? '✓' : ''}</span>
+                </button>
+              </div>
+              <input class="input-box" id="sellerContact" type="text" placeholder="${isSms ? '휴대폰 번호 (예: 010-1234-5678)' : '카톡 ID 또는 인스타그램 ID'}" value="${esc(state.seller.contact)}">
+              ${missContact ? '<div class="field-err">연락받으실 번호나 SNS 아이디를 적어주세요</div>' : ''}
             </div>
           </div>
+
+          <div class="appraisal-note" style="margin-top:12px;">
+            <span class="ico">🗒️</span>
+            <span>접수 단계에서는 <strong>희망 권리금만</strong> 정하시면 돼요. 보증금·월세·매장 평수·월 순수익·매각 사유 같은 세부 조건은 <strong>접수 후 담당자가 전화로 확인</strong>합니다.</span>
+          </div>
+
           ${consentBlockHtml('seller')}
         `;
       },
-      valid: () => sellerPremiumFilled() && state.seller.packageItems.length > 0 && !!state.seller.consent,
+      valid: () => sellerPremiumFilled() && state.seller.contact.trim().length >= 3 && !!state.seller.consent,
       invalidMsg: () => {
-        const noPremium = !sellerPremiumFilled();
-        const noPkg = state.seller.packageItems.length === 0;
-        if (noPremium && noPkg) return '희망 권리금을 숫자로 적거나 "아직 미정 · 시세 협의"를 골라주시고, 함께 넘길 항목도 1개 이상 골라주세요.';
-        if (noPremium) return '희망 권리금을 만 원 단위 숫자로 적거나, "아직 미정 · 시세 협의"를 골라주세요.';
-        if (noPkg) return '인수창업으로 함께 넘길 항목을 1개 이상 골라주세요.';
+        if (!sellerPremiumFilled()) return '희망 권리금을 만 원 단위 숫자로 적거나, "아직 미정 · 시세 협의"를 골라주세요.';
+        if (state.seller.contact.trim().length < 3) return '연락받으실 번호나 SNS 아이디를 적어주세요.';
         return '개인정보 수집·이용에 동의해 주세요. (필수)';
       }
     }
@@ -2140,7 +2097,7 @@
         </div>
       `;
       stepsContainer.innerHTML = `
-        <div class="step-item"><span class="step-num">1</span><div><strong>1분 익명 등록</strong><span>다음 사장님께 넘길 조건을 익명으로 적습니다. 업종·순수익·인계 조건과 희망 권리금(또는 시세 협의)이면 충분해요. 조건이 맞는 대기 인수자와 매칭을 시작합니다.</span></div></div>
+        <div class="step-item"><span class="step-num">1</span><div><strong>1분 익명 등록</strong><span>지역·업종과 희망 권리금(또는 시세 협의), 연락받으실 곳만 적으면 1분 만에 접수돼요. 보증금·월세·평수·순수익·매각 사유 같은 세부 조건은 담당자가 전화로 확인합니다.</span></div></div>
         <div class="step-item"><span class="step-num">2</span><div><strong>검증된 인수자만 연결</strong><span>비밀유지서약(NDA)과 자금 확인을 거친 진성 매수자에게만 사장님 동의 후 상호·현장을 공개하고, 바닥권리·매출·시설 감가를 담은 매장 가치 분석 리포트로 협상을 진행해요.</span></div></div>
         <div class="step-item"><span class="step-num">3</span><div><strong>권리금 가계약 &amp; 제한적 현장 확인</strong><span>임대차 전에 권리금 가계약(전자계약)으로 잔금일까지 인계 기간을 확보해요. 현장 확인은 매도자 승인 하에 인계에 필요한 범위로만 짧게 진행합니다.</span></div></div>
         <div class="step-item"><span class="step-num">4</span><div><strong>임대차 계약일에 권리금 잔금 정산</strong><span>건물주 동의를 확인한 뒤 핵심 레시피를 마지막에 전수하고, 제휴 공인중개사 입회 아래 임대차 계약을 쓰는 날 계약 조건에 따라 권리금 잔금을 정산해요.</span></div></div>
@@ -2240,81 +2197,21 @@
 
         body.innerHTML = `
           <div class="result-box">
-            <span class="step-badge">🔒 1단계 · 익명 조건 접수 완료 (매물 미등록)</span>
+            <span class="step-badge">✅ 접수 완료 · 희망 권리금 접수</span>
             <h2 class="q-title" style="margin-top:10px;">희망 권리금까지 접수됐어요</h2>
             <p class="q-sub">${esc(state.seller.district)} · ${esc(state.seller.category)}</p>
-            ${sellReasonLabel() ? `<p class="q-sub" style="margin-top:-10px;">매각 사유 · ${esc(sellReasonLabel())} <span style="color:var(--ink-faint);">(매수자에게 공개되지 않아요)</span></p>` : ''}
             <div class="val-highlight">
               <div class="lbl">희망 권리금 · 사장님 입력</div>
               <div class="num ${neg ? 'negotiable' : ''}">${askingPremiumLabel()}</div>
-              <div class="desc">입력하신 조건으로 바톤스 대기 매수자와 매칭을 시작할 수 있어요. 권리금 금액은 바톤스가 임의로 정하거나 깎지 않습니다.</div>
+              <div class="desc">입력하신 조건으로 바톤스 대기 매수자와 매칭을 시작해요. 권리금 금액은 바톤스가 임의로 정하거나 깎지 않습니다.</div>
             </div>
             <div class="appraisal-note">
-              <span class="ico">📑</span>
-              <span>※ 실제 매수자 매칭 시 상권 바닥권리 · 매출 증빙 · 시설 연식(감가상각)을 종합 반영한 <strong>바톤스 매장 가치 분석 리포트</strong>로 양측이 납득하는 협상을 도와드립니다.</span>
+              <span class="ico">☎️</span>
+              <span>보증금·월세·매장 평수·월 순수익·매각 사유·인계 항목 같은 <strong>세부 조건은 담당자가 전화로 확인</strong>한 뒤, 매장 가치 분석 리포트로 정리해 드립니다.</span>
             </div>
+            ${receiptNoteHtml(state.seller.notifyChannel, state.seller.contact, state.seller.receipt)}
 
-            ${state.seller.registered ? `
-              <div class="privacy-seal" style="margin-bottom:14px; border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent);">
-                <span>✅</span>
-                <span><strong>2단계 비공개 매물 등록 완료!</strong><br>남겨주신 ${state.seller.notifyChannel === 'sms' ? '문자' : 'SNS'}(${esc(state.seller.contact)})로 연락 닿는 진성 인수자만 연결해 드릴게요. ${state.seller.area || state.seller.deposit || state.seller.rent ? `<br><span style="font-size:11.5px; opacity:0.85;">(등록 조건: 희망 권리금 ${esc(askingPremiumLabel())} · 매장 ${esc(state.seller.area || '-')}평${bandOfPyeong(state.seller.area) ? ` (${esc(bandOfPyeong(state.seller.area))})` : ''} · 보증금 ${esc(state.seller.deposit || '-')} · 월세 ${esc(state.seller.rent || '-')} · 관리비 ${esc(state.seller.maintenance || '-')})</span>` : ''}</span>
-              </div>
-            ` : `
-              <div style="margin-top:14px; padding:14px; border-radius:14px; border:1.5px solid var(--line); background:var(--surface-2);">
-                <div style="font-size:12px; font-weight:700; color:var(--accent); margin-bottom:4px;">2단계 · 실제 매수자 제안을 받고 싶으신가요? (선택)</div>
-                <p style="font-size:12.5px; color:var(--ink-soft); margin-bottom:10px; line-height:1.5;">지금은 조건만 접수된 상태라 매수자에게 노출되지 않았어요. 바톤스는 <strong>연락이 닿고 증빙이 확인된 실매물만</strong> 연결하므로, 매수자가 원하는 평수·보증금·월세·권리금 상한에 맞춰드릴 수 있도록 아래 <strong>희망 권리금·매장 실평수·임대 조건</strong>과 알림받을 채널을 남겨주세요.</p>
-
-                <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:8px;">
-                  <span style="font-size:11.5px; font-weight:700; color:var(--ink);">🔑 희망 권리금 (1단계 입력)</span>
-                  <strong style="font-size:12.5px; color:var(--accent);">${esc(askingPremiumLabel())}</strong>
-                </div>
-
-                <div style="background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px;">
-                  <div style="font-size:11.5px; font-weight:700; color:var(--ink); margin-bottom:6px;">🏢 매장 규모·임대차 조건 (매수자 조건 매칭용)</div>
-                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                    <div>
-                      <div style="font-size:11px; color:var(--ink-soft); margin-bottom:3px;">매장 실평수 (평)</div>
-                      <input class="input-box" id="sellerArea" type="number" inputmode="decimal" min="1" step="1" placeholder="예: 25" value="${esc(state.seller.area || '')}" style="font-size:12.5px; padding:7px 8px; margin-bottom:0;">
-                      <div class="area-band-hint" id="sellerAreaBand">${areaBandHintHtml(state.seller.area)}</div>
-                    </div>
-                    <div>
-                      <div style="font-size:11px; color:var(--ink-soft); margin-bottom:3px;">보증금</div>
-                      <input class="input-box" id="sellerDeposit" type="text" placeholder="예: 3,000만" value="${esc(state.seller.deposit || '')}" style="font-size:12.5px; padding:7px 8px; margin-bottom:0;">
-                    </div>
-                    <div>
-                      <div style="font-size:11px; color:var(--ink-soft); margin-bottom:3px;">월세</div>
-                      <input class="input-box" id="sellerRent" type="text" placeholder="예: 250만" value="${esc(state.seller.rent || '')}" style="font-size:12.5px; padding:7px 8px; margin-bottom:0;">
-                    </div>
-                    <div>
-                      <div style="font-size:11px; color:var(--ink-soft); margin-bottom:3px;">관리비</div>
-                      <input class="input-box" id="sellerMaintenance" type="text" placeholder="예: 20만" value="${esc(state.seller.maintenance || '')}" style="font-size:12.5px; padding:7px 8px; margin-bottom:0;">
-                    </div>
-                  </div>
-                </div>
-
-                <div style="font-size:11.5px; font-weight:700; color:var(--ink); margin-bottom:6px;">📲 알림받으실 채널 1개</div>
-                <div class="opt-grid" style="grid-template-columns:1fr 1fr; margin-bottom:8px;">
-                  <button type="button" class="opt-card ${state.seller.notifyChannel === 'sms' ? 'selected' : ''}" data-seller-ch="sms" style="padding:10px 11px;">
-                    <div><div style="font-size:13px;">문자(SMS) 알림</div></div>
-                    <span class="opt-check">${state.seller.notifyChannel === 'sms' ? '✓' : ''}</span>
-                  </button>
-                  <button type="button" class="opt-card ${state.seller.notifyChannel === 'sns' ? 'selected' : ''}" data-seller-ch="sns" style="padding:10px 11px;">
-                    <div><div style="font-size:13px;">SNS(카톡·인스타)</div></div>
-                    <span class="opt-check">${state.seller.notifyChannel === 'sns' ? '✓' : ''}</span>
-                  </button>
-                </div>
-                <input class="input-box" id="sellerContact" type="text" placeholder="${state.seller.notifyChannel === 'sms' ? '휴대폰 번호 (예: 010-1234-5678)' : '카톡 ID 또는 인스타그램 ID'}" value="${esc(state.seller.contact)}">
-                ${state.seller.regError ? `<div class="err-msg">${esc(state.seller.regError)}</div>` : ''}
-                <button type="button" class="btn-next" style="width:100%; margin-top:10px;" id="sellerRegBtn">실제 비공개 매물로 등록하고 알림 받기</button>
-                <div class="privacy-seal" style="margin-top:8px;">
-                  <span>🛡️</span>
-                  <span>입력하신 연락처는 바톤스 알림 발송용이며, 사장님 승인 전까지 매수자에게 절대 공개되지 않습니다.</span>
-                </div>
-              </div>
-            `}
-            ${receiptNoteHtml(state.seller.notifyChannel, state.seller.registered ? state.seller.contact : '', state.seller.receipt)}
-
-            <button type="button" class="btn-ghost" style="width:100%; margin-top:10px;" id="resetBtn">다른 조건으로 다시 접수하기</button>
+            <button type="button" class="btn-ghost" style="width:100%; margin-top:10px;" id="resetBtn">다른 조건으로 다시 접수하기</button>            <button type="button" class="btn-ghost" style="width:100%; margin-top:10px;" id="resetBtn">다른 조건으로 다시 접수하기</button>
           </div>
         `;
       } else {
@@ -2389,75 +2286,6 @@
       document.querySelectorAll('[data-buyer-ch]').forEach(el => {
         el.onclick = () => { state.buyer.notifyChannel = el.getAttribute('data-buyer-ch'); state.buyer.regError = ''; renderSurvey(); };
       });
-      const sc = document.getElementById('sellerContact');
-      if (sc) sc.oninput = (e) => { state.seller.contact = e.target.value; state.seller.regError = ''; };
-      const sArea = document.getElementById('sellerArea');
-      const sAreaBand = document.getElementById('sellerAreaBand');
-      if (sArea) sArea.oninput = (e) => {
-        state.seller.area = e.target.value;
-        state.seller.regError = '';
-        if (sAreaBand) sAreaBand.innerHTML = areaBandHintHtml(state.seller.area);
-      };
-      const sDep = document.getElementById('sellerDeposit');
-      if (sDep) sDep.oninput = (e) => { state.seller.deposit = e.target.value; };
-      const sRent = document.getElementById('sellerRent');
-      if (sRent) sRent.oninput = (e) => { state.seller.rent = e.target.value; };
-      const sMaint = document.getElementById('sellerMaintenance');
-      if (sMaint) sMaint.oninput = (e) => { state.seller.maintenance = e.target.value; };
-      const bc = document.getElementById('buyerContact');
-      if (bc) bc.oninput = (e) => { state.buyer.contact = e.target.value; state.buyer.regError = ''; };
-
-      const sRegBtn = document.getElementById('sellerRegBtn');
-      if (sRegBtn) sRegBtn.onclick = () => {
-        const areaNum = parseFloat(state.seller.area);
-        if (!(areaNum > 0)) {
-          state.seller.regError = '매장 실평수(평)를 숫자로 입력해 주세요. 매수자 평수 조건과 맞출 때 쓰입니다.';
-          renderSurvey();
-          return;
-        }
-        if (state.seller.contact.trim().length < 3) {
-          state.seller.regError = '알림을 받으실 연락처나 SNS 아이디를 입력해 주세요.';
-          renderSurvey();
-          return;
-        }
-        state.seller.registered = true;
-        state.seller.regError = '';
-        const areaBand = bandOfPyeong(areaNum);
-        const sellerLead = {
-          type: '사장님(실매물 등록)',
-          summary: `${state.seller.district} · ${state.seller.category} · ${areaNum}평(${areaBand}) · 희망 권리금 ${askingPremiumLabel()} · ${state.seller.profit || '미입력 · 추후 협의'}`,
-          detail: `희망 권리금 ${askingPremiumLabel()} · 매장 ${areaNum}평 · ${state.seller.workType} · 보증금 ${state.seller.deposit || '-'} / 월세 ${state.seller.rent || '-'} / 관리비 ${state.seller.maintenance || '-'} · 인계: ${state.seller.packageItems.join(', ')} · 매각 사유: ${sellReasonLabel() || '미선택'}`,
-          fields: {
-            role: 'seller',
-            district: state.seller.district,
-            category: state.seller.category,
-            askingPremium: askingPremiumValue(),
-            areaPyeong: areaNum,
-            areaBand: areaBand,
-            profit: state.seller.profit || null,
-            workType: state.seller.workType,
-            sellReason: state.seller.sellReason || null,
-            sellReasonEtc: state.seller.sellReasonEtc || null,
-            packageItems: state.seller.packageItems.slice(),
-            deposit: state.seller.deposit,
-            rent: state.seller.rent,
-            maintenance: state.seller.maintenance,
-            privacyConsent: true,
-            privacyConsentAt: new Date().toLocaleString('ko-KR')
-          },
-          contact: `${state.seller.notifyChannel.toUpperCase()}: ${state.seller.contact}`,
-          at: new Date().toLocaleString('ko-KR')
-        };
-        saveLead(sellerLead);
-        state.seller.receipt = 'sending';
-        sendToBatons(sellerLead.fields, state.seller.contact.trim(), state.seller.notifyChannel, (res) => {
-          state.seller.receipt = res;
-          if (state.role === 'seller') renderSurvey();
-        });
-        renderSurvey();
-        renderLeads();
-      };
-
       const bRegBtn = document.getElementById('buyerRegBtn');
       if (bRegBtn) bRegBtn.onclick = () => {
         if (state.buyer.contact.trim().length < 3) {
@@ -2534,7 +2362,7 @@
       ${errMsg ? `<div class="err-msg">${esc(errMsg)}</div>` : ''}
       <div class="nav-row">
         ${state.step > 0 ? `<button type="button" class="btn-ghost" id="prevBtn">이전</button>` : ''}
-        <button type="button" class="btn-next" id="nextBtn">${state.step === steps.length - 1 ? '익명으로 제출하고 결과 보기' : '다음 단계'}</button>
+        <button type="button" class="btn-next" id="nextBtn">${state.step === steps.length - 1 ? (state.role === 'seller' ? '희망 권리금 접수하고 결과 보기' : '익명으로 제출하고 결과 보기') : '다음 단계'}</button>
       </div>
     `;
 
@@ -2667,7 +2495,32 @@
         renderSurvey();
       } else {
         const entry = state.role === 'seller'
-          ? { type: '사장님(익명 조건접수 · 매물미등록)', summary: `${state.seller.district} · ${state.seller.category} · 희망 권리금 ${askingPremiumLabel()} · ${state.seller.profit || '미입력 · 추후 협의'}`, detail: `${state.seller.workType} · 인계: ${state.seller.packageItems.join(', ')} · 매각 사유: ${sellReasonLabel() || '미선택'}`, fields: { role: 'seller', district: state.seller.district, category: state.seller.category, askingPremium: askingPremiumValue(), profit: state.seller.profit || null, workType: state.seller.workType, packageItems: state.seller.packageItems.slice(), privacyConsent: true, privacyConsentAt: new Date().toLocaleString('ko-KR') }, contact: '미입력(익명 조건 접수)', at: new Date().toLocaleString('ko-KR') }
+          ? {
+            type: '사장님(희망 권리금 접수)',
+            summary: `${state.seller.district} · ${state.seller.category} · 희망 권리금 ${askingPremiumLabel()}`,
+            detail: `희망 권리금 ${askingPremiumLabel()} · 세부 조건(보증금·월세·평수·순수익·매각 사유)은 통화로 확인 · 연락 ${state.seller.notifyChannel.toUpperCase()} ${state.seller.contact}`,
+            fields: {
+              role: 'seller',
+              district: state.seller.district,
+              category: state.seller.category,
+              askingPremium: askingPremiumValue(),
+              premiumNegotiable: !!state.seller.premiumNegotiable,
+              areaPyeong: null,
+              deposit: null,
+              rent: null,
+              maintenance: null,
+              profit: null,
+              workType: null,
+              sellReason: null,
+              sellReasonEtc: null,
+              packageItems: [],
+              memo: '간편 접수 · 세부 조건은 통화로 확인',
+              privacyConsent: true,
+              privacyConsentAt: new Date().toLocaleString('ko-KR')
+            },
+            contact: `${state.seller.notifyChannel.toUpperCase()}: ${state.seller.contact}`,
+            at: new Date().toLocaleString('ko-KR')
+          }
           : (() => {
             const bm = buyerMoney();
             return {
@@ -2695,11 +2548,12 @@
             };
           })();
         saveLead(entry);
-        const anonRole = state.role;
-        state[anonRole].receipt = 'sending';
-        sendToBatons(entry.fields, '익명 접수 · 연락처 미입력', '', (res) => {
-          state[anonRole].receipt = res;
-          if (state.submitted && state.role === anonRole) renderSurvey();
+        const submitRole = state.role;
+        state[submitRole].receipt = 'sending';
+        const leadContact = submitRole === 'seller' ? state.seller.contact.trim() : '';
+        sendToBatons(entry.fields, leadContact || '익명 접수 · 연락처 미입력', leadContact ? state.seller.notifyChannel : '', (res) => {
+          state[submitRole].receipt = res;
+          if (state.submitted && state.role === submitRole) renderSurvey();
         });
         state.submitted = true;
         renderSurvey();
