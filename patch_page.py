@@ -93,11 +93,12 @@ web_css = """  .hidden {
 html = html.replace(style_anchor, web_css, 1)
 
 # 3) 설문 카드 아래 접수 안내 문구 ------------------------------------------
+# 접수 전 방문자에게 보이는 기본 문구. 페이지 스크립트의 syncWebNotice()가 접수 완료 화면에서는
+# 이 안내를 감춰(카드 안의 접수 안내와 엇갈리지 않게) 다시 보이게 한다.
 drawer_anchor = '  <div class="owner-drawer">'
 assert drawer_anchor in html, "owner drawer anchor not found"
-beta_note = """  <p class="web-notice">
-    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 담당자가 <strong>영업일 기준 1일 이내로</strong> 남겨주신
-    연락처로 전화상담해드립니다.
+beta_note = """  <p class="web-notice" id="webNotice">
+    ※ 접수된 조건은 <strong>바톤스 담당자에게 바로 전달</strong>됩니다. 연락처를 남겨주시면 담당자가 <strong>영업일 기준 1일 이내로</strong> 전화상담해드립니다.
   </p>
 
 """ + drawer_anchor
