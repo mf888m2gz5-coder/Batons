@@ -532,6 +532,24 @@
     line-height: 1.5;
   }
 
+  /* 수수료 안내처럼 문장을 항목별로 나열하는 카드: 문장 사이 간격으로 구분 */
+  .pillar-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* 390px에서 첫 문장이 한 줄에 들어오도록 자간만 살짝 조이고,
+     좁은 화면에서 줄이 꺾일 때는 줄 길이를 고르게 나눠 마지막 단어만 떨어지지 않게 한다 */
+  .pillar-lines p {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .pillar-keep {
+    white-space: nowrap;
+  }
+
   /* 3-Step Timeline */
   .steps-strip {
     background: var(--surface);
@@ -2109,7 +2127,11 @@
           <div class="pillar-ico">💸</div>
           <div>
             <h3>투명한 2% 정찰제 수수료</h3>
-            <p>거래가 성사되기 전까지 어떤 비용도 먼저 받지 않습니다.<br>거래 성사 시에만 권리금의 2%가 수수료로 발생합니다.<br>임대차 중개보수는 관련 법령에 따릅니다.</p>
+            <div class="pillar-lines">
+              <p>거래가 성사되기 전까지 어떤 비용도 먼저 받지 않습니다.</p>
+              <p>거래 성사 시에만 권리금의 <span class="pillar-keep">2%가</span> 수수료로 발생합니다.</p>
+              <p>임대차 중개보수는 관련 법령에 따릅니다.</p>
+            </div>
           </div>
         </div>
       `;
