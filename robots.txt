@@ -1,4 +1,27 @@
+# 바톤스 (Batons) — https://batons.kr/
+# 전체 공개 사이트입니다. 검색 엔진과 AI 검색·인용 크롤러의 수집을 모두 허용합니다.
+# AI용 공식 요약 문서: https://batons.kr/llms.txt , https://batons.kr/llms-full.txt
+
 User-agent: *
+Allow: /
+
+# 검색 엔진
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yeti
+Allow: /
+
+# AI 검색·인용 크롤러
+User-agent: OAI-SearchBot
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: https://batons.kr/sitemap.xml
